@@ -1,0 +1,763 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta name="description" content="Portfolio of Emmanuel Akalazu, software engineer and web developer focused on practical digital solutions.">
+
+<title>Emmanuel Akalazu | Software Engineer & Web Developer</title>
+
+<style>
+:root {
+    --bg:#0b1020;
+    --panel:#121a2e;
+    --panel2:#17223a;
+    --text:#eef3ff;
+    --muted:#aab6d0;
+    --accent:#7c9cff;
+    --accent2:#5eead4;
+    --line:#26334f;
+    --white:#fff;
+}
+
+* {
+    box-sizing:border-box;
+}
+
+html {
+    scroll-behavior:smooth;
+}
+
+body {
+    margin:0;
+    font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.65;
+}
+
+a {
+    color:inherit;
+    text-decoration:none;
+}
+
+.wrap {
+    width:min(1080px,92%);
+    margin:auto;
+}
+
+/* NAVIGATION */
+
+.nav {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:22px 0;
+}
+
+.brand {
+    font-weight:800;
+    letter-spacing:.2px;
+}
+
+.brand span {
+    color:var(--accent2);
+}
+
+.navlinks {
+    display:flex;
+    gap:22px;
+    color:var(--muted);
+    font-size:.94rem;
+}
+
+.navlinks a:hover,
+.textlink:hover {
+    color:var(--accent2);
+}
+
+/* HERO SECTION */
+
+.hero {
+    padding:78px 0 72px;
+    display:grid;
+    grid-template-columns:1.4fr .8fr;
+    gap:42px;
+    align-items:center;
+}
+
+.eyebrow {
+    color:var(--accent2);
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:2px;
+    font-size:.78rem;
+}
+
+.hero h1 {
+    font-size:clamp(2.7rem,6vw,4.8rem);
+    line-height:1.06;
+    letter-spacing:-2px;
+    margin:16px 0;
+}
+
+.hero h1 span {
+    color:var(--accent);
+}
+
+.lead {
+    font-size:1.13rem;
+    color:var(--muted);
+    max-width:640px;
+}
+
+.actions {
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-top:28px;
+}
+
+.btn {
+    padding:12px 18px;
+    border-radius:10px;
+    background:var(--accent);
+    color:#071020;
+    font-weight:800;
+    display:inline-block;
+    transition:.3s;
+}
+
+.btn.secondary {
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--text);
+}
+
+.btn:hover {
+    transform:translateY(-3px);
+}
+
+/* PROFILE IMAGE */
+
+.hero-image {
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    position:relative;
+}
+
+.hero-image img {
+    width:100%;
+    max-width:350px;
+    height:430px;
+    object-fit:cover;
+    object-position:center top;
+    border-radius:25px;
+    border:2px solid rgba(80,150,255,.4);
+    box-shadow:0 15px 50px rgba(0,100,255,.2);
+    transition:transform .3s ease;
+}
+
+.hero-image img:hover {
+    transform:translateY(-5px);
+}
+
+/* SECTIONS */
+
+.section {
+    padding:66px 0;
+}
+
+.section-head {
+    max-width:680px;
+    margin-bottom:28px;
+}
+
+.section h2 {
+    font-size:clamp(1.8rem,4vw,2.6rem);
+    letter-spacing:-.8px;
+    margin:8px 0;
+}
+
+.sub {
+    color:var(--muted);
+}
+
+.grid {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:16px;
+}
+
+.card {
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:22px;
+}
+
+.card h3 {
+    margin:8px 0;
+}
+
+.card p {
+    color:var(--muted);
+    margin:0;
+}
+
+.tagrow {
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:16px;
+}
+
+.tag {
+    font-size:.77rem;
+    border:1px solid #344361;
+    color:#d8e1f5;
+    padding:5px 9px;
+    border-radius:999px;
+}
+
+.project {
+    display:flex;
+    flex-direction:column;
+    min-height:100%;
+}
+
+.project .project-type {
+    font-size:.75rem;
+    color:var(--accent2);
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:1.2px;
+}
+
+.project .project-bottom {
+    margin-top:auto;
+    padding-top:20px;
+    color:var(--accent);
+    font-size:.9rem;
+    font-weight:700;
+}
+
+/* EXPERIENCE */
+
+.timeline {
+    display:grid;
+    gap:14px;
+}
+
+.job {
+    display:grid;
+    grid-template-columns:220px 1fr;
+    gap:20px;
+    padding:22px;
+    border:1px solid var(--line);
+    border-radius:15px;
+    background:var(--panel);
+}
+
+.job .when {
+    color:var(--accent2);
+    font-size:.85rem;
+    font-weight:700;
+}
+
+.job h3 {
+    margin:0;
+}
+
+.job p {
+    color:var(--muted);
+    margin:6px 0 0;
+}
+
+/* SKILLS */
+
+.skills {
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+}
+
+.skill {
+    padding:10px 13px;
+    background:var(--panel2);
+    border:1px solid var(--line);
+    border-radius:9px;
+    color:#dfe7fa;
+}
+
+/* CONTACT */
+
+.contact {
+    background:linear-gradient(135deg,#172744,#10182a);
+    border:1px solid var(--line);
+    border-radius:22px;
+    padding:34px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:22px;
+}
+
+.contact h2 {
+    margin-top:0;
+}
+
+.textlink {
+    color:var(--accent2);
+    font-weight:700;
+}
+
+/* FOOTER */
+
+.footer {
+    padding:30px 0;
+    border-top:1px solid var(--line);
+    color:var(--muted);
+    font-size:.88rem;
+}
+
+.footer .wrap {
+    display:flex;
+    justify-content:space-between;
+    gap:15px;
+    flex-wrap:wrap;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media(max-width:760px) {
+    .hero {
+        grid-template-columns:1fr;
+        padding:52px 0;
+        text-align:center;
+    }
+
+    .hero-image {
+        margin-top:15px;
+    }
+
+    .hero-image img {
+        max-width:300px;
+        height:370px;
+    }
+
+    .actions {
+        justify-content:center;
+    }
+
+    .grid {
+        grid-template-columns:1fr;
+    }
+
+    .job {
+        grid-template-columns:1fr;
+        gap:6px;
+    }
+
+    .contact {
+        align-items:flex-start;
+        flex-direction:column;
+    }
+
+    .section {
+        padding:48px 0;
+    }
+
+    .hero h1 {
+        letter-spacing:-1px;
+    }
+
+    .navlinks {
+        gap:12px;
+        font-size:.82rem;
+    }
+}
+
+@media(max-width:460px) {
+    .navlinks a:nth-child(2),
+    .navlinks a:nth-child(3) {
+        display:none;
+    }
+
+    .hero {
+        padding-top:38px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVIGATION -->
+<header class="wrap nav">
+    <a class="brand" href="#home">EMMANUEL<span>.</span></a>
+
+    <nav class="navlinks" aria-label="Main navigation">
+        <a href="#about">About</a>
+        <a href="#projects">Projects</a>
+        <a href="#experience">Experience</a>
+        <a href="#contact">Contact</a>
+    </nav>
+</header>
+
+<main>
+
+<!-- HERO SECTION WITH PROFILE PHOTO -->
+<section class="wrap hero" id="home">
+
+    <div class="hero-content">
+
+        <div class="eyebrow">
+            Software Engineer · Web Developer
+        </div>
+
+        <h1>
+            I build useful <span>digital experiences.</span>
+        </h1>
+
+        <p class="lead">
+            I’m Emmanuel Akalazu, a Computer Science graduate
+            and technology professional focused on building
+            responsive websites, practical web applications,
+            and digital solutions that help businesses work smarter.
+        </p>
+
+        <div class="actions">
+            <a class="btn" href="#projects">Explore my work ↓</a>
+
+            <a class="btn secondary" href="mailto:wizzarddguru@gmail.com">
+                Contact me
+            </a>
+        </div>
+
+    </div>
+
+    <!-- PROFILE PICTURE -->
+    <div class="hero-image">
+        <img src="profile.jpg"
+             alt="Emmanuel Akalazu - Software Engineer">
+    </div>
+
+</section>
+
+<!-- ABOUT -->
+<section class="section" id="about">
+<div class="wrap">
+
+    <div class="section-head">
+        <div class="eyebrow">About me</div>
+        <h2>Technology with a purpose.</h2>
+
+        <p class="sub">
+            My background combines software and web development
+            with hands-on business operations and user-focused
+            problem solving. I enjoy turning ideas into accessible,
+            maintainable digital experiences and learning the right
+            tools for each challenge.
+        </p>
+    </div>
+
+    <div class="grid">
+
+        <article class="card">
+            <h3>Front-end development</h3>
+            <p>
+                Building clean, responsive interfaces with attention
+                to usability, layout, and a consistent experience
+                across devices.
+            </p>
+        </article>
+
+        <article class="card">
+            <h3>Websites & digital platforms</h3>
+            <p>
+                Creating business websites and working with WordPress
+                to help organisations establish and improve their
+                online presence.
+            </p>
+        </article>
+
+        <article class="card">
+            <h3>Technical support</h3>
+            <p>
+                Troubleshooting, documentation, and practical IT
+                support that help users resolve issues and keep
+                work moving.
+            </p>
+        </article>
+
+    </div>
+</div>
+</section>
+
+<!-- PROJECTS -->
+<section class="section" id="projects">
+<div class="wrap">
+
+    <div class="section-head">
+        <div class="eyebrow">Selected work</div>
+        <h2>Projects & practical experience</h2>
+
+        <p class="sub">
+            A selection of work areas and projects from my
+            development experience. Project descriptions are
+            intentionally concise; add live links or repository
+            links when ready.
+        </p>
+    </div>
+
+    <div class="grid">
+
+        <article class="card project">
+            <div class="project-type">Web application</div>
+            <h3>Weather App</h3>
+
+            <p>
+                A front-end weather application project built during
+                development training, focused on presenting weather
+                information through a clear, user-friendly interface.
+            </p>
+
+            <div class="tagrow">
+                <span class="tag">HTML</span>
+                <span class="tag">CSS</span>
+                <span class="tag">JavaScript</span>
+            </div>
+
+            <div class="project-bottom">
+                Front-end development project
+            </div>
+        </article>
+
+        <article class="card project">
+            <div class="project-type">Business web</div>
+            <h3>Business Websites</h3>
+
+            <p>
+                Website and digital presence work through FlexZo
+                Global Technologies, supporting business needs
+                with practical web solutions and a professional
+                online presence.
+            </p>
+
+            <div class="tagrow">
+                <span class="tag">Web Development</span>
+                <span class="tag">WordPress</span>
+                <span class="tag">Responsive Design</span>
+            </div>
+
+            <div class="project-bottom">
+                FlexZo Global Technologies
+            </div>
+        </article>
+
+        <article class="card project">
+            <div class="project-type">Digital publishing</div>
+            <h3>Content & Publishing Platforms</h3>
+
+            <p>
+                Experience supporting digital content and publishing
+                workflows, combining website management, content
+                organisation, and search-friendly publishing practices.
+            </p>
+
+            <div class="tagrow">
+                <span class="tag">WordPress</span>
+                <span class="tag">SEO</span>
+                <span class="tag">Content Management</span>
+            </div>
+
+            <div class="project-bottom">
+                Digital content experience
+            </div>
+        </article>
+
+    </div>
+</div>
+</section>
+
+<!-- EXPERIENCE -->
+<section class="section" id="experience">
+<div class="wrap">
+
+    <div class="section-head">
+        <div class="eyebrow">Experience</div>
+        <h2>Where I’ve applied my skills</h2>
+
+        <p class="sub">
+            My experience spans technical delivery, development
+            training, and client-facing operations.
+        </p>
+    </div>
+
+    <div class="timeline">
+
+        <article class="job">
+            <div class="when">Technology leadership</div>
+
+            <div>
+                <h3>FlexZo Global Technologies</h3>
+                <p><strong>Managing Director / Technology Lead</strong></p>
+                <p>
+                    Lead technology and digital solution initiatives,
+                    including web development, business websites,
+                    IT support, and digital services. Work with
+                    practical business requirements to shape
+                    solutions and support delivery.
+                </p>
+            </div>
+        </article>
+
+        <article class="job">
+            <div class="when">Front-end development</div>
+
+            <div>
+                <h3>Prodigy Infotech</h3>
+                <p><strong>Front-End Development Intern</strong></p>
+                <p>
+                    Developed front-end skills through practical
+                    tasks and projects, including a weather
+                    application, using web technologies to build
+                    and improve user-facing interfaces.
+                </p>
+            </div>
+        </article>
+
+        <article class="job">
+            <div class="when">Technology training</div>
+
+            <div>
+                <h3>ALX</h3>
+                <p><strong>Technology / Software Development Training</strong></p>
+                <p>
+                    Built and strengthened technical foundations
+                    through structured learning, practical
+                    assignments, and problem-solving exercises.
+                </p>
+            </div>
+        </article>
+
+        <article class="job">
+            <div class="when">Client & operations experience</div>
+
+            <div>
+                <h3>Olebe Travels and Tour</h3>
+                <p><strong>Travel Consultant / Account Manager</strong></p>
+                <p>
+                    Four years of experience supporting clients,
+                    coordinating service requirements, communicating
+                    clearly, and managing administrative details—skills
+                    that also inform my approach to technical projects.
+                </p>
+            </div>
+        </article>
+
+    </div>
+</div>
+</section>
+
+<!-- SKILLS -->
+<section class="section" id="skills">
+<div class="wrap">
+
+    <div class="section-head">
+        <div class="eyebrow">Technical toolkit</div>
+        <h2>Skills & tools</h2>
+    </div>
+
+    <div class="skills">
+        <span class="skill">HTML5</span>
+        <span class="skill">CSS3</span>
+        <span class="skill">JavaScript</span>
+        <span class="skill">WordPress</span>
+        <span class="skill">Git & GitHub</span>
+        <span class="skill">Visual Studio Code</span>
+        <span class="skill">Responsive Web Design</span>
+        <span class="skill">IT Support & Troubleshooting</span>
+        <span class="skill">Basic Networking</span>
+        <span class="skill">Windows & Basic Linux</span>
+        <span class="skill">Google Workspace</span>
+        <span class="skill">Microsoft Office</span>
+        <span class="skill">SEO Fundamentals</span>
+        <span class="skill">Technical Documentation</span>
+        <span class="skill">AI Productivity Tools</span>
+    </div>
+
+</div>
+</section>
+
+<!-- EDUCATION -->
+<section class="section" id="education">
+<div class="wrap">
+
+    <div class="card">
+        <div class="eyebrow">Education</div>
+        <h2>B.Sc. Computer Science</h2>
+        <p class="sub">
+            Cross River University of Technology, Calabar
+        </p>
+    </div>
+
+</div>
+</section>
+
+<!-- CONTACT -->
+<section class="section" id="contact">
+<div class="wrap">
+
+    <div class="contact">
+
+        <div>
+            <div class="eyebrow">Let’s work together</div>
+
+            <h2>Have a project or role in mind?</h2>
+
+            <p class="sub">
+                I’m open to software engineering, front-end
+                development, web development, and digital
+                technology opportunities.
+            </p>
+
+            <p>
+                <a class="textlink" href="mailto:wizzarddguru@gmail.com">
+                    wizzarddguru@gmail.com
+                </a>
+            </p>
+        </div>
+
+        <a class="btn"
+           href="mailto:wizzarddguru@gmail.com?subject=Software%20Engineering%20Opportunity">
+            Email me ↗
+        </a>
+
+    </div>
+</div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="wrap">
+        <span>© <span id="year">2026</span> Emmanuel Akalazu</span>
+
+        <span>
+            Built with HTML, CSS & JavaScript ·
+            Software Engineer & Web Developer
+        </span>
+    </div>
+</footer>
+
+<!-- PORTFOLIO JAVASCRIPT -->
+<script src="script.js" defer></script>
+
+</body>
+</html>
