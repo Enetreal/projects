@@ -1,0 +1,538 @@
+(() => {
+  "use strict";
+
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+  const $ = (id) => document.getElementById(id);
+
+  const SAVE_KEY = "lagos-life-simulator-save-v1";
+  const AUTH_KEY = "lagos-life-simulator-registration-v1";
+  const WORLD = { w: 2400, h: 1800 };
+  const TILE_W = 64, TILE_H = 32;
+  const player = { x: 1040, y: 560, speed: 185, energy: 100, direction: 0 };
+  const state = {
+    cash: 100000, energy: 100, mission: "intro", deliveryStage: 0,
+    hasApartment: true, jobCount: 0, level: 1, profileName: "New Ikeja Resident", lastSave: 0
+  };
+  let audioContext = null, musicTimer = null, musicStep = 0;
+  const musicNotes = [261.63, 329.63, 392, 493.88, 392, 329.63, 293.66, 392];
+
+  function playMusicNote() {
+    if(!audioContext) return;
+    const now=audioContext.currentTime, oscillator=audioContext.createOscillator(), gain=audioContext.createGain();
+    oscillator.type="sine";
+    oscillator.frequency.value=musicNotes[musicStep%musicNotes.length];
+    gain.gain.setValueAtTime(0.0001,now);
+    gain.gain.exponentialRampToValueAtTime(0.045,now+0.04);
+    gain.gain.exponentialRampToValueAtTime(0.0001,now+0.7);
+    oscillator.connect(gain);gain.connect(audioContext.destination);oscillator.start(now);oscillator.stop(now+0.75);
+    musicStep++;
+  }
+  async function toggleMusic(force=null) {
+    const button=$("music-button"), shouldPlay=force===null?!button.getAttribute("aria-pressed")==="true":force;
+    if(shouldPlay) {
+      const AudioContext=window.AudioContext||window.webkitAudioContext;
+      if(!AudioContext){showToast("Music is not supported in this browser.");return;}
+      audioContext=audioContext||new AudioContext();
+      await audioContext.resume();
+      if(!musicTimer){playMusicNote();musicTimer=setInterval(playMusicNote,800);}
+    } else if(audioContext) {
+      clearInterval(musicTimer);musicTimer=null;await audioContext.suspend();
+    }
+    button.setAttribute("aria-pressed",String(shouldPlay));
+    button.setAttribute("aria-label",shouldPlay?"Turn music off":"Turn music on");
+    button.classList.toggle("active",shouldPlay);
+  }
+
+  const registrationScreen = $("registration-screen");
+  const registrationForm = $("registration-form");
+  const registrationError = $("registration-error");
+  const dateOfBirth = $("resident-dob");
+  dateOfBirth.max = new Date().toISOString().slice(0,10);
+
+  function calculateAge(value) {
+    const birthDate = new Date(`${value}T00:00:00`);
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const birthdayPassed = today.getMonth() > birthDate.getMonth() || (today.getMonth() === birthDate.getMonth() && today.getDate() >= birthDate.getDate());
+    if(!birthdayPassed)age--;
+    return Number.isNaN(age) ? -1 : age;
+  }
+
+  function loadRegistration() {
+    try {
+      const registration=JSON.parse(localStorage.getItem(AUTH_KEY));
+      if(registration && registration.ageVerified && registration.name) {
+        state.profileName=registration.name;
+        registrationScreen.classList.add("hidden");
+      }
+    } catch(e) { console.warn("Registration could not be loaded",e); }
+  }
+
+  registrationForm.addEventListener("submit",event=>{
+    event.preventDefault();
+    registrationError.textContent="";
+    const name=$("resident-name").value.trim();
+    const email=$("resident-email").value.trim();
+    const password=$("resident-password").value;
+    const age=calculateAge(dateOfBirth.value);
+    if(!name||!email||!password||!dateOfBirth.value||!$("age-confirmation").checked) {
+      registrationError.textContent="Complete every field and confirm that you are 18 or older.";
+      return;
+    }
+    if(!$("resident-email").checkValidity()) {
+      registrationError.textContent="Enter a valid email address.";
+      return;
+    }
+    if(password.length<6) {
+      registrationError.textContent="Your password must be at least 6 characters.";
+      return;
+    }
+    if(age<18) {
+      registrationError.textContent="You must be 18 or older to enter Lagos Life.";
+      return;
+    }
+    state.profileName=name;
+    try {
+      localStorage.setItem(AUTH_KEY,JSON.stringify({name,email,ageVerified:true,ageVerifiedAt:Date.now()}));
+      registrationScreen.classList.add("hidden");
+      saveGame();
+    } catch(e) {
+      registrationError.textContent="Registration could not be saved on this browser.";
+    }
+  });
+
+  const places = [
+    { id:"apartment", name:"YOUR APARTMENT", x:1040, y:560, w:150, h:104, color:"#c77d4a", roof:"#e7a66e", type:"home", label:"HOME" },
+    { id:"shop", name:"MAMA TITI'S STORE", x:1200, y:520, w:145, h:94, color:"#c69a48", roof:"#edc76e", type:"shop", label:"STORE" },
+    { id:"job", name:"IKEJA JOB CENTRE", x:580, y:520, w:160, h:100, color:"#577f78", roof:"#85aaa0", type:"job", label:"JOBS" },
+    { id:"busstop", name:"ALLEN BUS STOP", x:1230, y:820, w:150, h:72, color:"#8a7655", roof:"#b6a17b", type:"bus", label:"BUS STOP" },
+    { id:"clinic", name:"COMMUNITY CLINIC", x:450, y:900, w:145, h:92, color:"#7796a2", roof:"#b4d0d7", type:"clinic", label:"CLINIC" }
+  ];
+  const districts = [
+    {name:"APAPA", subtitle:"PORT & LOGISTICS", x:180, y:360, color:"#bd805e"},
+    {name:"LAGOS ISLAND", subtitle:"MARINA BUSINESS DISTRICT", x:520, y:250, color:"#d5a74d"},
+    {name:"VICTORIA ISLAND", subtitle:"FINANCE & COMMERCE", x:820, y:180, color:"#6f9e96"},
+    {name:"IKOYI", subtitle:"RESIDENTIAL & EMBASSIES", x:1120, y:260, color:"#809c76"},
+    {name:"YABA", subtitle:"TECH & INNOVATION", x:250, y:890, color:"#758db0"},
+    {name:"SURULERE", subtitle:"SPORTS & CULTURE", x:520, y:1120, color:"#bb806f"},
+    {name:"IKEJA", subtitle:"AIRPORT & BUSINESS HUB", x:900, y:700, color:"#d19e50"},
+    {name:"MARYLAND", subtitle:"MIXED BUSINESS DISTRICT", x:1340, y:780, color:"#7ba08c"},
+    {name:"GBAGADA", subtitle:"RESIDENTIAL & RETAIL", x:1660, y:980, color:"#a67e9b"},
+    {name:"LEKKI PHASE 1", subtitle:"STARTUPS & LIFESTYLE", x:1620, y:350, color:"#6f9aa8"},
+    {name:"AJAH", subtitle:"COASTAL GROWTH CORRIDOR", x:2070, y:570, color:"#bd9561"},
+    {name:"FESTAC", subtitle:"COMMUNITY & TRADE", x:170, y:1450, color:"#858f70"}
+  ];
+  places.push(
+    {id:"marina-office",name:"MARINA TOWERS",x:520,y:260,w:150,h:115,color:"#607d8b",roof:"#a7c0c6",type:"office",label:"OFFICE"},
+    {id:"vi-office",name:"VI BUSINESS CENTRE",x:1030,y:260,w:160,h:120,color:"#557f78",roof:"#8bb9ad",type:"office",label:"OFFICE"},
+    {id:"alausa-office",name:"ALAUSA SECRETARIAT",x:1080,y:860,w:175,h:125,color:"#687b86",roof:"#a9b9bd",type:"office",label:"OFFICE"},
+    {id:"yaba-office",name:"YABA TECH HUB",x:250,y:900,w:150,h:105,color:"#4e7892",roof:"#8db4c4",type:"office",label:"TECH"},
+    {id:"lekki-office",name:"LEKKI STARTUP CAMPUS",x:1620,y:560,w:165,h:112,color:"#5d887b",roof:"#98c0a3",type:"office",label:"OFFICE"},
+    {id:"ajah-office",name:"AJAH TRADE CENTRE",x:2200,y:700,w:160,h:110,color:"#8b765d",roof:"#c4a278",type:"office",label:"TRADE"}
+  );
+  const trees = [];
+  for (let i=0;i<75;i++) {
+    const x = 100 + ((i*197) % 1580);
+    const y = 90 + ((i*113) % 1220);
+    if (Math.abs(x-890)>170 || Math.abs(y-710)>130) trees.push({x,y,r:10+(i%4)*2});
+  }
+  const roads = [
+    {x:0,y:650,w:1800,h:112},
+    {x:800,y:0,w:115,h:1400},
+    {x:250,y:360,w:1150,h:70},
+    {x:330,y:1040,w:1180,h:70},
+    {x:80,y:410,w:2050,h:82},
+    {x:260,y:1450,w:1850,h:78},
+    {x:1500,y:90,w:92,h:1420},
+    {x:2050,y:180,w:82,h:1250}
+  ];
+  const traffic = [
+    {x:180,y:704,speed:115,dir:1,color:"#d7b13d",axis:"x",kind:"danfo"},
+    {x:1510,y:720,speed:92,dir:-1,color:"#c85c45",axis:"x",kind:"danfo"},
+    {x:850,y:180,speed:105,dir:1,color:"#e1e1d6",axis:"y",kind:"danfo"},
+    {x:875,y:1240,speed:78,dir:-1,color:"#4c8a91",axis:"y"},
+    {x:400,y:395,speed:68,dir:1,color:"#b86a9c",axis:"x"}
+  ];
+  const pedestrians = [
+    {x:780,y:800,color:"#b8d4c5",speed:18,dir:1,phase:0},
+    {x:1100,y:870,color:"#a76c54",speed:14,dir:-1,phase:1.4},
+    {x:530,y:600,color:"#e5d5a1",speed:21,dir:1,phase:2.6},
+    {x:1300,y:540,color:"#d98d70",speed:16,dir:-1,phase:3.7}
+  ];
+
+  let camera = {x:0,y:0}, dpr=1, width=0, height=0;
+  let joystick = {x:0,y:0,active:false,pointer:null};
+  const keys = new Set();
+  let nearby = null, lastTime = 0, toastTimer = null;
+  let modalOpen = false;
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = canvas.clientWidth; height = canvas.clientHeight;
+    canvas.width = Math.round(width*dpr); canvas.height = Math.round(height*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  function iso(x,y) { return {x:(x-y)*0.72, y:(x+y)*0.36}; }
+  function worldToScreen(x,y) {
+    const p=iso(x,y), c=iso(camera.x,camera.y);
+    return {x:width/2+p.x-c.x, y:height/2+p.y-c.y};
+  }
+  function screenToWorld(sx,sy) {
+    const c=iso(camera.x,camera.y);
+    const ix=sx-width/2+c.x, iy=sy-height/2+c.y;
+    const a=ix/0.72, b=iy/0.36;
+    return {x:(a+b)/2,y:(b-a)/2};
+  }
+  function polygon(points, fill, stroke=null) {
+    ctx.beginPath(); points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+    ctx.closePath(); ctx.fillStyle=fill; ctx.fill();
+    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}
+  }
+  function drawGround() {
+    ctx.fillStyle="#54765e"; ctx.fillRect(0,0,width,height);
+    const minX=Math.floor((camera.x-850)/TILE_W)*TILE_W;
+    const maxX=camera.x+850, minY=camera.y-700, maxY=camera.y+700;
+    for(let y=minY;y<maxY;y+=TILE_H*2) for(let x=minX;x<maxX;x+=TILE_W*2) {
+      const p=worldToScreen(x,y);
+      polygon([{x:p.x,y:p.y},{x:p.x+TILE_W*1.44,y:p.y+TILE_H*.72},{x:p.x,y:p.y+TILE_H*1.44},{x:p.x-TILE_W*1.44,y:p.y+TILE_H*.72}], ((Math.floor(x/128)+Math.floor(y/64))%2===0)?"#5a7e62":"#52745b");
+    }
+    // Roads are drawn as broad isometric ribbons.
+    roads.forEach((r,idx)=>{
+      const a=worldToScreen(r.x,r.y), b=worldToScreen(r.x+r.w,r.y), c=worldToScreen(r.x+r.w,r.y+r.h), d=worldToScreen(r.x,r.y+r.h);
+      polygon([a,b,c,d], "#454b4a");
+      // road edge markings
+      ctx.strokeStyle="#d8c58c";ctx.lineWidth=2;ctx.setLineDash([14,13]);
+      ctx.beginPath();ctx.moveTo((a.x+d.x)/2,(a.y+d.y)/2);ctx.lineTo((b.x+c.x)/2,(b.y+c.y)/2);ctx.stroke();ctx.setLineDash([]);
+    });
+    // Sidewalk strips
+    roads.forEach(r=>{
+      const a=worldToScreen(r.x,r.y-13),b=worldToScreen(r.x+r.w,r.y-13);
+      ctx.strokeStyle="#9b9a7b";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+    });
+    districts.forEach(d=>{
+      const p=worldToScreen(d.x,d.y);
+      ctx.fillStyle="rgba(8,20,20,.62)";ctx.fillRect(p.x-64,p.y-22,128,34);
+      ctx.fillStyle=d.color;ctx.font="900 10px system-ui";ctx.textAlign="center";ctx.fillText(d.name,p.x,p.y-7);
+      ctx.fillStyle="rgba(235,242,224,.78)";ctx.font="700 7px system-ui";ctx.fillText(d.subtitle,p.x,p.y+6);
+    });
+  }
+  function drawTree(t) {
+    const p=worldToScreen(t.x,t.y);
+    ctx.fillStyle="rgba(15,30,18,.22)";ctx.beginPath();ctx.ellipse(p.x+5,p.y+8,t.r*1.2,t.r*.55,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#654b32";ctx.fillRect(p.x-3,p.y-13,6,18);
+    ctx.fillStyle="#2f6847";ctx.beginPath();ctx.arc(p.x,p.y-17,t.r,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#4f8a58";ctx.beginPath();ctx.arc(p.x-5,p.y-21,t.r*.55,0,Math.PI*2);ctx.fill();
+  }
+  function drawBuilding(b) {
+    const p=worldToScreen(b.x,b.y), w=b.w*.72, h=b.h*.72, depth=22;
+    // shadow
+    polygon([{x:p.x-w/2+9,y:p.y+depth},{x:p.x+w/2+12,y:p.y+depth},{x:p.x+w/2+25,y:p.y+h+depth+10},{x:p.x-w/2+25,y:p.y+h+depth+10}],"rgba(0,0,0,.18)");
+    // walls
+    polygon([{x:p.x-w/2,y:p.y},{x:p.x,y:p.y+h/2},{x:p.x,y:p.y+h/2+depth},{x:p.x-w/2,y:p.y+depth}],b.color);
+    polygon([{x:p.x,y:p.y+h/2},{x:p.x+w/2,y:p.y},{x:p.x+w/2,y:p.y+depth},{x:p.x,y:p.y+h/2+depth}],"#795c49");
+    // roof
+    polygon([{x:p.x-w/2,y:p.y},{x:p.x,y:p.y-h/2},{x:p.x+w/2,y:p.y},{x:p.x,y:p.y+h/2}],b.roof,"rgba(30,30,30,.25)");
+    const office=b.type==="office", floors=office?3:2, columns=office?3:2;
+    for(let row=0;row<floors;row++) for(let column=0;column<columns;column++) {
+      const leftX=p.x-w/2+(column+1)*w/(columns+1), leftY=p.y+depth+(row+1)*(h/2-depth)/(floors+1);
+      polygon([{x:leftX-9,y:leftY-8},{x:leftX+2,y:leftY-3},{x:leftX+2,y:leftY+7},{x:leftX-9,y:leftY+2}],office?"#a8d0cf":"#f1d59d","rgba(30,45,43,.35)");
+      const rightX=p.x+(column+1)*w/(columns+1)/2, rightY=p.y+h/2+(row+1)*(h/2-depth)/(floors+1);
+      polygon([{x:rightX+2,y:rightY-8},{x:rightX+13,y:rightY-3},{x:rightX+13,y:rightY+7},{x:rightX+2,y:rightY+2}],office?"#92bfc2":"#e8c889","rgba(30,45,43,.35)");
+    }
+    // Main entrance and a small sign make each building read as a place, not a block.
+    polygon([{x:p.x-8,y:p.y+depth-19},{x:p.x+5,y:p.y+depth-13},{x:p.x+5,y:p.y+depth+4},{x:p.x-8,y:p.y+depth-2}],"#48352b","rgba(20,25,24,.5)");
+    ctx.fillStyle="#e6b75f";ctx.beginPath();ctx.arc(p.x+1,p.y+depth-5,1.5,0,Math.PI*2);ctx.fill();
+    if(b.type==="shop") {
+      polygon([{x:p.x-w/2+3,y:p.y+depth-25},{x:p.x-2,y:p.y+h/2+depth-13},{x:p.x-2,y:p.y+h/2+depth-5},{x:p.x-w/2+3,y:p.y+depth-17}],"#e6b34b");
+      ctx.fillStyle="#fff2bd";ctx.font="900 6px system-ui";ctx.textAlign="center";ctx.fillText("SHOP",p.x-w/4,p.y+depth-25);
+    }
+    if(office) {
+      ctx.strokeStyle="#d5e6d3";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x,p.y-h/2-2);ctx.lineTo(p.x,p.y-h/2-19);ctx.stroke();
+      ctx.fillStyle="#e6b75f";ctx.beginPath();ctx.arc(p.x,p.y-h/2-21,3,0,Math.PI*2);ctx.fill();
+    }
+    ctx.fillStyle="#f5e7bd";ctx.font="bold 9px system-ui";ctx.textAlign="center";ctx.fillText(b.label,p.x,p.y-h/2-8);
+  }
+  function drawCar(x,y,color,angle=0) {
+    const p=worldToScreen(x,y);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(angle);
+    polygon([{x:-24,y:0},{x:-13,y:-12},{x:13,y:-12},{x:25,y:0},{x:16,y:11},{x:-17,y:11}],color,"#202b2b");
+    polygon([{x:-11,y:-9},{x:10,y:-9},{x:15,y:-1},{x:-16,y:-1}],"#b7d2d0");
+    ctx.fillStyle="#20272a";ctx.fillRect(-16,8,8,5);ctx.fillRect(12,8,8,5);
+    ctx.restore();
+  }
+  function drawDanfo(x,y,angle=0) {
+    const p=worldToScreen(x,y);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(angle);
+    polygon([{x:-28,y:3},{x:-22,y:-12},{x:-15,y:-17},{x:18,y:-17},{x:27,y:-7},{x:29,y:7},{x:18,y:13},{x:-22,y:13}],"#e8c43c","#252d2c");
+    polygon([{x:-15,y:-13},{x:16,y:-13},{x:21,y:-6},{x:-19,y:-6}],"#243d48");
+    ctx.fillStyle="#285a91";ctx.fillRect(-24,-3,49,6);
+    ctx.fillStyle="#f3d54b";ctx.fillRect(-20,-2,40,3);
+    ctx.fillStyle="#20272a";ctx.fillRect(-20,10,9,5);ctx.fillRect(12,10,9,5);
+    ctx.fillStyle="#fff2bd";ctx.font="900 6px system-ui";ctx.textAlign="center";ctx.fillText("DANFO",0,-19);
+    ctx.restore();
+  }
+  function drawPerson(x,y,color,scale=1) {
+    const p=worldToScreen(x,y);
+    ctx.fillStyle="rgba(0,0,0,.22)";ctx.beginPath();ctx.ellipse(p.x,p.y+5,7*scale,3*scale,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=color;ctx.beginPath();ctx.arc(p.x,p.y-10*scale,5*scale,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#49362a";ctx.fillRect(p.x-4*scale,p.y-7*scale,8*scale,13*scale);
+  }
+  function drawPlayer() {
+    const p=worldToScreen(player.x,player.y);
+    ctx.fillStyle="rgba(0,0,0,.28)";ctx.beginPath();ctx.ellipse(p.x,p.y+7,11,5,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#e7a93e";ctx.beginPath();ctx.arc(p.x,p.y-14,7,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#233a43";ctx.fillRect(p.x-7,p.y-8,14,17);
+    ctx.fillStyle="#f1d6ae";ctx.fillRect(p.x-8,p.y+7,5,7);ctx.fillRect(p.x+3,p.y+7,5,7);
+    ctx.strokeStyle="rgba(255,255,255,.65)";ctx.lineWidth=1;ctx.beginPath();ctx.arc(p.x,p.y-2,15,0,Math.PI*2);ctx.stroke();
+  }
+  function drawTraffic() {
+    traffic.forEach(car=>{
+      const angle=car.axis==="x" ? (car.dir>0 ? .08 : -.08) : (car.dir>0 ? Math.PI/2 : -Math.PI/2);
+      if(car.kind==="danfo")drawDanfo(car.x,car.y,angle);else drawCar(car.x,car.y,car.color,angle);
+    });
+  }
+  function drawPedestrians() {
+    pedestrians.forEach(person=>drawPerson(person.x,person.y,person.color,1));
+  }
+  function objectivePlace() {
+    if(state.mission==="intro") return places.find(place=>place.type==="job");
+    if(state.mission==="delivery") return places.find(place=>place.type===(state.deliveryStage===1?"shop":"bus"));
+    if(state.mission==="clinic") return places.find(place=>place.type==="clinic");
+    return null;
+  }
+  function drawObjectiveMarker() {
+    const target=objectivePlace();
+    if(!target) return;
+    const p=worldToScreen(target.x,target.y), pulse=1+Math.sin(performance.now()/260)*.12;
+    ctx.save();
+    ctx.strokeStyle="#f5c762";ctx.lineWidth=2;ctx.globalAlpha=.88;
+    ctx.beginPath();ctx.arc(p.x,p.y-18,20*pulse,0,Math.PI*2);ctx.stroke();
+    ctx.fillStyle="#f5c762";ctx.beginPath();ctx.moveTo(p.x,p.y-48);ctx.lineTo(p.x-7,p.y-36);ctx.lineTo(p.x+7,p.y-36);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#fff2bd";ctx.font="900 8px system-ui";ctx.textAlign="center";ctx.fillText("NEXT",p.x,p.y-53);
+    ctx.restore();
+  }
+  function drawWorld() {
+    drawGround();
+    // Objects sorted by approximate depth to create a layered isometric scene.
+    const items = [...places.map(b=>({y:b.y+b.h/2,fn:()=>drawBuilding(b)})),
+      ...trees.map(t=>({y:t.y,fn:()=>drawTree(t)})),
+      {y:player.y,fn:drawPlayer}].sort((a,b)=>a.y-b.y);
+    items.forEach(i=>i.fn());
+    drawTraffic();
+    drawPedestrians();
+    drawObjectiveMarker();
+  }
+  function nearestPlace() {
+    let best=null, dist=Infinity;
+    for(const p of places) {
+      const d=Math.hypot(player.x-p.x,player.y-p.y);
+      if(d<Math.max(p.w,p.h)*.75+42 && d<dist){best=p;dist=d;}
+    }
+    return best;
+  }
+  function updateUI() {
+    $("cash").textContent="₦"+Math.floor(state.cash).toLocaleString("en-NG");
+    $("energy").textContent=Math.round(state.energy)+"%";
+    nearby=nearestPlace();
+    $("action-button").disabled=!nearby;
+    $("action-button").textContent=nearby ? actionLabel(nearby) : "LOOK AROUND";
+    const district=districtFor(player.x,player.y);
+    $("location").textContent=`${district.name} · ${district.subtitle}`;
+    if(state.mission==="intro"){
+      $("mission-title").textContent=`Level ${state.level}: Get familiar with your neighbourhood`;
+      $("mission-text").textContent="Find Mama Titi's Store or the Ikeja Job Centre to start earning.";
+    } else if(state.mission==="delivery"){
+      $("mission-title").textContent=`Level ${state.level}: ${state.deliveryStage===1?"Pick up the customer parcel":"Deliver the parcel"}`;
+      $("mission-text").textContent=state.deliveryStage===1?"Visit Mama Titi's Store to collect the parcel.":"Take the parcel to Allen Bus Stop to complete the job.";
+    } else if(state.mission==="clinic"){
+      $("mission-title").textContent=`Level ${state.level}: Check in at the clinic`;
+      $("mission-text").textContent="Visit the Community Clinic and complete a check-up to unlock free play.";
+    } else {
+      $("mission-title").textContent=`Level ${state.level}: Build your Lagos story`;
+      $("mission-text").textContent="Explore Ikeja, earn money and improve your lifestyle.";
+    }
+  }
+  function actionLabel(p) {
+    if(p.type==="home") return "ENTER APARTMENT";
+    if(p.type==="shop") return state.mission==="delivery"&&state.deliveryStage===1?"COLLECT PARCEL":"VISIT STORE";
+    if(p.type==="job") return "FIND WORK";
+    if(p.type==="bus") return state.mission==="delivery"&&state.deliveryStage===2?"DELIVER PARCEL":"BUS STOP";
+    if(p.type==="clinic") return "VISIT CLINIC";
+    if(p.type==="office") return "ENTER OFFICE";
+    return "INTERACT";
+  }
+  function showToast(message) {
+    const el=$("toast");el.textContent=message;el.classList.add("show");
+    clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2400);
+  }
+  function updateSaveStatus() {
+    const status=$("save-status");
+    if(!status||!state.lastSave) return;
+    status.textContent=`Saved ${new Date(state.lastSave).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}`;
+  }
+  function openModal(title,body,actions=[]) {
+    modalOpen=true;$("modal-title").textContent=title;$("modal-body").innerHTML=body;
+    const box=$("modal-actions");box.innerHTML="";
+    actions.forEach(a=>{const b=document.createElement("button");b.textContent=a.label;if(a.secondary)b.className="secondary";b.onclick=()=>{if(a.run)a.run();};box.appendChild(b);});
+    $("modal").classList.remove("hidden");
+  }
+  function closeModal(){modalOpen=false;$("modal").classList.add("hidden");}
+  $("close-modal").onclick=closeModal;
+  function interact(p) {
+    if(p.type==="home") {
+      toggleMusic(true);
+      openModal("Inside your apartment",`<div class="living-room" role="img" aria-label="A furnished Lagos apartment with a sofa, television, coffee table, rug, bed and kitchenette"><div class="room-window"><span></span><span></span></div><div class="room-wall"></div><div class="room-frame">LL</div><div class="room-bed"><i></i></div><div class="room-sofa"><i></i><i></i></div><div class="room-tv"><b>LL</b></div><div class="room-table"></div><div class="room-rug"></div><div class="room-kitchen"><i></i><i></i><i></i></div><div class="room-plant"><i></i></div></div><p>This is your furnished apartment in Ikeja: a sofa for relaxing, a television, a coffee table, a bed, a kitchenette and a little greenery.</p><p><b>Current balance:</b> ₦${state.cash.toLocaleString("en-NG")}<br><b>Rent status:</b> Paid for this game chapter</p>`,[
+        {label:"Rest (+ energy)",run:()=>{state.energy=100;closeModal();showToast("You rested. Energy restored to 100%.");updateUI();saveGame();}},
+        {label:"Step outside",secondary:true,run:closeModal}
+      ]);
+    } else if(p.type==="job") {
+      if(state.mission==="delivery") {
+        openModal("Ikeja Job Centre","<p>You already have an active delivery job. Complete it before taking another one.</p>",[{label:"Okay",run:closeModal}]);return;
+      }
+      openModal("Work available",`<p><b>Same-day parcel delivery</b></p><p>Pick up a parcel from Mama Titi's Store and deliver it to Allen Bus Stop.</p><p><b>Payment:</b> ₦15,000<br><b>Requirement:</b> Complete both stops.</p>`,[
+        {label:"Accept job",run:()=>{state.mission="delivery";state.level=2;state.deliveryStage=1;closeModal();showToast("Level 2 unlocked. Go to Mama Titi's Store.");updateUI();saveGame();}},
+        {label:"Not now",secondary:true,run:closeModal}
+      ]);
+    } else if(p.type==="shop") {
+      if(state.mission==="delivery"&&state.deliveryStage===1) {
+        openModal("Mama Titi's Store","<p>Mama Titi hands you a sealed parcel. Keep it safe and take it to Allen Bus Stop.</p><p><b>Next stop:</b> Allen Bus Stop</p>",[{label:"Collect parcel",run:()=>{state.deliveryStage=2;closeModal();showToast("Parcel collected. Deliver it to Allen Bus Stop.");updateUI();saveGame();}}]);
+      } else {
+        openModal("Mama Titi's Store","<p>A small neighbourhood shop selling groceries, drinks and everyday essentials.</p><p>Mama Titi: “My customer, how far? You dey find anything?”</p>",[{label:"Leave store",run:closeModal}]);
+      }
+    } else if(p.type==="bus") {
+      if(state.mission==="delivery"&&state.deliveryStage===2) {
+        openModal("Delivery completed",`<p>You delivered the parcel safely. The customer is happy and the job centre has paid you.</p><p class="reward">+₦15,000</p>`,[{label:"Collect payment",run:()=>{state.cash+=15000;state.jobCount++;state.mission="clinic";state.level=3;state.deliveryStage=0;closeModal();showToast("Level 3 unlocked. Visit the Community Clinic.");updateUI();saveGame();}}]);
+      } else {
+        openModal("Allen Bus Stop","<p>Yellow buses and taxis move passengers around Ikeja from this busy stop.</p><p>Transport routes will be added in a future update.</p>",[{label:"Leave",run:closeModal}]);
+      }
+    } else if(p.type==="clinic") {
+      const clinicMission=state.mission==="clinic";
+      openModal("Community Clinic",`<p>The nurse can help you recover your energy.</p><p><b>Basic check-up:</b> ₦2,000</p>${clinicMission?"<p><b>Level objective:</b> Complete this check-up to unlock free play.</p>":""}`,[
+        {label:"Pay ₦2,000",run:()=>{if(state.cash<2000){showToast("You don't have enough cash.");return;}state.cash-=2000;state.energy=100;if(clinicMission){state.mission="free";state.level=4;}closeModal();showToast(clinicMission?"Level 4 unlocked. Ikeja is yours to explore.":"You feel better. Energy restored.");updateUI();saveGame();}},
+        {label:"Leave",secondary:true,run:closeModal}
+      ]);
+    } else if(p.type==="office") {
+      openModal(p.name,`<p>This is one of Lagos' active business landmarks. Offices here connect residents to jobs, trade and the city's growing professional economy.</p><p><b>Area:</b> ${districtFor(p.x,p.y).name}</p>`,[
+        {label:"Check opportunities",run:()=>{closeModal();showToast("No new office jobs yet. Keep exploring Lagos.");}},
+        {label:"Leave",secondary:true,run:closeModal}
+      ]);
+    }
+  }
+  $("action-button").onclick=()=>{if(nearby)interact(nearby);};
+  $("music-button").onclick=()=>toggleMusic();
+
+  function saveGame(notify=true) {
+    state.lastSave=Date.now();
+    const payload={...state,player:{x:player.x,y:player.y},savedAt:Date.now()};
+    try{localStorage.setItem(SAVE_KEY,JSON.stringify(payload));updateSaveStatus();if(notify)showToast("Game saved on this device.");}catch(e){showToast("Could not save on this browser.");}
+  }
+  function loadGame() {
+    try {
+      const raw=localStorage.getItem(SAVE_KEY);if(!raw)return;
+      const s=JSON.parse(raw);Object.assign(state,s);
+      if(!Number.isFinite(state.level))state.level=state.mission==="delivery"?2:state.mission==="clinic"?3:1;
+      if(s.player){player.x=s.player.x;player.y=s.player.y;}
+      state.lastSave=s.savedAt||0;updateSaveStatus();
+      player.energy=state.energy;
+    }catch(e){console.warn("Save could not be loaded",e);}
+  }
+  function resetGame() {
+    if(!confirm("Start a new life? Your saved progress on this device will be replaced."))return;
+    localStorage.removeItem(SAVE_KEY);location.reload();
+  }
+  $("menu-button").onclick=()=>$("menu-panel").classList.toggle("hidden");
+  $("close-menu").onclick=()=>$("menu-panel").classList.add("hidden");
+  $("save-button").onclick=()=>{saveGame();$("menu-panel").classList.add("hidden");};
+  $("reset-button").onclick=resetGame;
+  $("profile-button").onclick=()=>{ $("menu-panel").classList.add("hidden");openModal("Your profile",`<p><b>Resident:</b> ${state.profileName}<br><b>Home:</b> Small apartment, Ikeja<br><b>Cash:</b> ₦${state.cash.toLocaleString("en-NG")}<br><b>Jobs completed:</b> ${state.jobCount}<br><b>Energy:</b> ${Math.round(state.energy)}%</p>`,[{label:"Close",run:closeModal}]);};
+  $("help-button").onclick=()=>{ $("menu-panel").classList.add("hidden");openModal("How to play","<p><b>Move:</b> Drag the joystick, or use WASD / arrow keys on desktop.</p><p><b>Navigate:</b> Follow the pulsing NEXT marker to your current objective.</p><p><b>Interact:</b> Walk close to a building and tap the gold action button.</p><p><b>Earn:</b> Visit Ikeja Job Centre, accept the delivery job, collect the parcel at Mama Titi's Store and deliver it to Allen Bus Stop.</p><p><b>Rest:</b> Return to your apartment to restore energy. Your progress saves automatically every 30 seconds.</p>",[{label:"Got it",run:closeModal}]);};
+
+  const stick=$("joystick"),knob=$("joystick-knob");
+  const keyDirections = {
+    ArrowUp:[0,-1], w:[0,-1],
+    ArrowDown:[0,1], s:[0,1],
+    ArrowLeft:[-1,0], a:[-1,0],
+    ArrowRight:[1,0], d:[1,0]
+  };
+  window.addEventListener("keydown",event=>{
+    const key=event.key.length===1?event.key.toLowerCase():event.key;
+    if(keyDirections[key]){keys.add(key);event.preventDefault();}
+    if(event.key==="Escape") {
+      if(modalOpen) closeModal();
+      else if(!$('menu-panel').classList.contains('hidden')) $('menu-panel').classList.add('hidden');
+    }
+  });
+  window.addEventListener("keyup",event=>{
+    const key=event.key.length===1?event.key.toLowerCase():event.key;
+    keys.delete(key);
+  });
+  function setStick(e) {
+    const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    let dx=e.clientX-cx,dy=e.clientY-cy,mag=Math.hypot(dx,dy),max=34;
+    if(mag>max){dx=dx/mag*max;dy=dy/mag*max;}
+    joystick.x=dx/max;joystick.y=dy/max;
+    knob.style.transform=`translate(${dx}px,${dy}px)`;
+  }
+  function endStick() {joystick.x=0;joystick.y=0;joystick.active=false;joystick.pointer=null;knob.style.transform="translate(0,0)";}
+  stick.addEventListener("pointerdown",e=>{e.preventDefault();joystick.active=true;joystick.pointer=e.pointerId;stick.setPointerCapture(e.pointerId);setStick(e);});
+  stick.addEventListener("pointermove",e=>{if(joystick.active&&e.pointerId===joystick.pointer)setStick(e);});
+  stick.addEventListener("pointerup",endStick);stick.addEventListener("pointercancel",endStick);
+
+  function districtFor(x,y) {
+    let nearest=districts[0],distance=Infinity;
+    districts.forEach(d=>{const next=Math.hypot(x-d.x,y-d.y);if(next<distance){nearest=d;distance=next;}});
+    return nearest;
+  }
+
+  function update(dt) {
+    if(!modalOpen&&!$("menu-panel").classList.contains("hidden"))return;
+    if(!modalOpen) {
+      let keyboardX=0,keyboardY=0;
+      keys.forEach(key=>{keyboardX+=keyDirections[key][0];keyboardY+=keyDirections[key][1];});
+      const keyboardLength=Math.hypot(keyboardX,keyboardY);
+      const inputX=joystick.active?joystick.x:keyboardX;
+      const inputY=joystick.active?joystick.y:keyboardY;
+      const len=Math.hypot(inputX,inputY);
+      if(len>.08) {
+        const nx=inputX/Math.max(1,len),ny=inputY/Math.max(1,len);
+        const speed=player.speed*(state.energy<15?.65:1);
+        player.x+=nx*speed*dt;player.y+=ny*speed*dt;
+        player.x=Math.max(45,Math.min(WORLD.w-45,player.x));player.y=Math.max(45,Math.min(WORLD.h-45,player.y));
+        player.direction=Math.atan2(ny,nx);
+        state.energy=Math.max(0,state.energy-dt*.22);player.energy=state.energy;
+      }
+    }
+    traffic.forEach(car=>{
+      if(car.axis==="x") {
+        car.x+=car.speed*car.dir*dt;
+        if(car.dir>0&&car.x>WORLD.w+60)car.x=-60;
+        if(car.dir<0&&car.x<-60)car.x=WORLD.w+60;
+      } else {
+        car.y+=car.speed*car.dir*dt;
+        if(car.dir>0&&car.y>WORLD.h+60)car.y=-60;
+        if(car.dir<0&&car.y<-60)car.y=WORLD.h+60;
+      }
+    });
+    pedestrians.forEach(person=>{
+      person.x+=Math.cos(person.phase+performance.now()/1800)*person.speed*person.dir*dt;
+      person.y+=Math.sin(person.phase+performance.now()/1800)*person.speed*.35*dt;
+      person.x=Math.max(80,Math.min(WORLD.w-80,person.x));
+      person.y=Math.max(80,Math.min(WORLD.h-80,person.y));
+    });
+    if(Date.now()-state.lastSave>30000) saveGame(false);
+    camera.x+=(player.x-camera.x)*Math.min(1,dt*5);
+    camera.y+=(player.y-camera.y)*Math.min(1,dt*5);
+  }
+  function loop(ts) {
+    const dt=Math.min((ts-lastTime)/1000||0,0.04);lastTime=ts;
+    update(dt);
+    ctx.clearRect(0,0,width,height);
+    drawWorld();
+    updateUI();
+    requestAnimationFrame(loop);
+  }
+  loadGame();loadRegistration();updateUI();requestAnimationFrame(loop);
+  window.addEventListener("beforeunload",()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify({...state,player:{x:player.x,y:player.y}}));}catch(e){}});
+})();

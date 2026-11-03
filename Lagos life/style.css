@@ -1,6 +1,21 @@
 * { box-sizing: border-box; }
 :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
 html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #101820; color: #fff; touch-action: none; }
+.auth-screen { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; overflow: auto; padding: 22px; background: radial-gradient(circle at 75% 15%, rgba(221,164,65,.2), transparent 34%), #101e22; }
+.auth-panel { width: min(420px, 100%); padding: 26px; border: 1px solid rgba(255,255,255,.16); border-radius: 18px; background: rgba(23,39,43,.96); box-shadow: 0 24px 70px rgba(0,0,0,.4); }
+.auth-brand { margin-bottom: 30px; }
+.auth-kicker { color: #e6b75f; font-size: 9px; font-weight: 900; letter-spacing: 1.8px; }
+.auth-panel h1 { margin: 8px 0 8px; font-size: clamp(24px, 7vw, 32px); line-height: 1.08; }
+.auth-intro { margin: 0 0 22px; color: #b9c9c1; font-size: 12px; line-height: 1.5; }
+#registration-form { display: grid; gap: 8px; }
+#registration-form label:not(.age-check) { margin-top: 5px; color: #d7e3dc; font-size: 10px; font-weight: 800; letter-spacing: .4px; }
+#registration-form input:not([type="checkbox"]) { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid rgba(255,255,255,.18); border-radius: 9px; outline: 0; background: #102125; color: #fff; font: inherit; font-size: 13px; }
+#registration-form input:not([type="checkbox"]):focus { border-color: #eab34f; box-shadow: 0 0 0 3px rgba(234,179,79,.14); }
+.age-check { display: flex; gap: 9px; align-items: flex-start; margin: 12px 0 2px; color: #e9f0eb; font-size: 11px; line-height: 1.4; }
+.age-check input { width: 17px; height: 17px; margin: 0; accent-color: #eab34f; }
+.auth-error { min-height: 16px; margin: 2px 0 0; color: #ffaaa0; font-size: 11px; }
+.auth-submit { min-height: 48px; margin-top: 3px; border: 0; border-radius: 10px; background: #eab34f; color: #172126; font-size: 11px; font-weight: 950; letter-spacing: .7px; cursor: pointer; }
+.auth-foot { margin: 18px 0 0; color: #80958c; font-size: 9px; line-height: 1.4; text-align: center; }
 #game-shell { position: relative; width: 100%; height: 100%; min-height: 420px; overflow: hidden; background: #182a2c; }
 #game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .topbar { position: absolute; z-index: 3; top: 0; left: 0; right: 0; padding: max(12px, env(safe-area-inset-top)) 14px 12px; display: flex; justify-content: space-between; align-items: center; background: linear-gradient(180deg, rgba(7,15,20,.88), rgba(7,15,20,0)); pointer-events: none; }
@@ -12,6 +27,9 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background:
 .stat small { display: block; color: #9bb2a8; font-size: 8px; font-weight: 800; letter-spacing: 1px; }
 .stat strong { display: block; margin-top: 2px; font-size: 12px; }
 .icon-button, .close-button, .menu-head button { border: 0; color: #fff; background: rgba(9,18,22,.82); border-radius: 9px; width: 36px; height: 36px; font-size: 19px; }
+.icon-button { cursor: pointer; }
+.icon-button.active { color: #172126; background: #eab34f; }
+.icon-button:focus-visible, .action-button:focus-visible, .menu-item:focus-visible, .modal-actions button:focus-visible { outline: 2px solid #f5c762; outline-offset: 3px; }
 .mission-card { position: absolute; z-index: 2; top: 70px; left: 14px; width: min(270px, calc(100% - 28px)); padding: 12px 14px; border: 1px solid rgba(255,255,255,.15); border-left: 3px solid #e6a93d; border-radius: 10px; background: rgba(11,22,26,.84); box-shadow: 0 8px 24px rgba(0,0,0,.2); pointer-events: none; }
 .mission-label, .modal-kicker { color: #e6b75f; font-size: 8px; font-weight: 900; letter-spacing: 1.5px; }
 .mission-card strong { display: block; margin-top: 5px; font-size: 12px; }
@@ -32,6 +50,28 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background:
 .close-button { position: absolute; right: 13px; top: 13px; background: rgba(255,255,255,.08); font-size: 23px; }
 .modal-panel h2 { margin: 8px 34px 10px 0; font-size: 22px; }
 .modal-panel p { color: #c2d0ca; font-size: 13px; line-height: 1.55; }
+.living-room { position: relative; height: 210px; margin: 10px 0 16px; overflow: hidden; border: 1px solid rgba(255,255,255,.14); border-radius: 12px; background: #b87853; box-shadow: inset 0 -42px #8b5a48; }
+.room-wall { position: absolute; inset: 0 0 34px; background: linear-gradient(90deg, #d39a67 0 68%, #bd8057 68%); }
+.room-window { position: absolute; z-index: 1; top: 18px; left: 20px; width: 76px; height: 53px; border: 6px solid #704b42; background: #7ab0b2; box-shadow: inset 0 0 0 3px rgba(255,255,255,.18); }
+.room-window span { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; background: #704b42; transform: translateX(-50%); }
+.room-window span + span { top: 50%; left: 0; right: 0; width: auto; height: 3px; transform: translateY(-50%); }
+.room-sofa { position: absolute; z-index: 3; left: 32px; bottom: 39px; width: 105px; height: 38px; border-radius: 8px 8px 4px 4px; background: #385d62; box-shadow: 0 8px 0 #28464c; }
+.room-sofa:before { content: ""; position: absolute; left: -9px; top: 8px; width: 10px; height: 29px; border-radius: 5px; background: #28464c; }
+.room-sofa i { position: absolute; top: 6px; width: 42px; height: 23px; border-radius: 5px; background: #527d7a; }
+.room-sofa i:first-child { left: 8px; }.room-sofa i:last-child { right: 8px; }
+.room-bed { position: absolute; z-index: 2; right: 18px; top: 24px; width: 82px; height: 42px; border-radius: 7px 7px 2px 2px; background: #e7d0a6; box-shadow: 0 7px 0 #744b42; }
+.room-bed:before { content: ""; position: absolute; inset: 7px 7px 7px 30px; border-radius: 4px; background: #6d8e8b; }
+.room-bed i { position: absolute; left: 8px; top: 7px; width: 18px; height: 15px; border-radius: 3px; background: #f5e5c4; }
+.room-frame { position: absolute; z-index: 1; left: 130px; top: 18px; display: grid; place-items: center; width: 30px; height: 36px; border: 4px solid #744b42; color: #eab34f; background: #263a3f; font-size: 8px; font-weight: 900; }
+.room-tv { position: absolute; z-index: 2; right: 28px; bottom: 68px; width: 72px; height: 45px; display: grid; place-items: center; border: 5px solid #263a3f; border-radius: 4px; background: #17272b; box-shadow: 0 8px 0 #66443d; }
+.room-tv b { color: #eab34f; font-size: 13px; }.room-tv:after { content: ""; position: absolute; bottom: -13px; width: 24px; height: 8px; border-top: 3px solid #263a3f; }
+.room-table { position: absolute; z-index: 4; left: 145px; bottom: 45px; width: 56px; height: 16px; border-radius: 50%; background: #704638; box-shadow: 0 13px 0 -5px #5b3b37; }
+.room-kitchen { position: absolute; z-index: 2; right: 0; bottom: 42px; width: 112px; height: 34px; background: #e0c596; border-top: 5px solid #f1dfb6; }
+.room-kitchen i { position: absolute; top: 9px; width: 18px; height: 13px; border-radius: 3px; background: #749095; }.room-kitchen i:first-child { left: 10px; }.room-kitchen i:nth-child(2) { left: 38px; }.room-kitchen i:last-child { right: 10px; }
+.room-rug { position: absolute; z-index: 1; left: 48px; bottom: 11px; width: 150px; height: 24px; border-radius: 50%; background: #c58a58; border: 2px solid rgba(255,235,184,.35); }
+.room-plant { position: absolute; z-index: 4; right: 124px; bottom: 43px; width: 18px; height: 24px; border-radius: 0 0 8px 8px; background: #ad6d43; }
+.room-plant:before, .room-plant:after { content: ""; position: absolute; width: 14px; height: 22px; border-radius: 14px 0; background: #3e7652; }
+.room-plant:before { left: -8px; top: -17px; transform: rotate(-28deg); }.room-plant:after { left: 7px; top: -20px; transform: rotate(28deg); }
 .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .modal-actions button { flex: 1; min-width: 110px; padding: 12px; border: 0; border-radius: 10px; background: #eab34f; color: #172126; font-size: 11px; font-weight: 900; }
 .modal-actions button.secondary { color: #e9f0eb; background: #304449; }
@@ -42,4 +82,22 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background:
 .menu-item span { color: #eab34f; }
 .menu-item.danger { color: #ffaaa0; }
 .menu-foot { color: #80958c; font-size: 9px; margin: 12px 4px 2px; }
+.save-status { margin: 12px 4px 0; color: #87c99d; font-size: 10px; }
 @media (min-width: 760px) { .topbar { padding-left: 24px; padding-right: 24px; } .mission-card { top: 82px; left: 24px; } .location-pill { top: 82px; right: 24px; } .controls { padding: 0 34px; } .joystick { width: 132px; height: 132px; } .joystick-knob { left: 41px; top: 41px; } }
+@media (max-width: 520px) {
+	.topbar { padding-left: 10px; padding-right: 10px; }
+	.brand { gap: 6px; font-size: 10px; letter-spacing: .8px; }
+	.brand small { font-size: 6px; letter-spacing: 1.4px; }
+	.brand-mark { width: 30px; height: 30px; border-radius: 8px; }
+	.stats { gap: 5px; }
+	.stat { min-width: 58px; padding: 5px 6px; }
+	.stat small { font-size: 7px; }
+	.stat strong { font-size: 10px; }
+	.icon-button { width: 32px; height: 32px; font-size: 17px; }
+	.mission-card { top: 62px; left: 10px; width: min(230px, calc(100% - 20px)); padding: 10px 11px; }
+	.location-pill { top: 62px; right: 10px; max-width: 42%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.controls { padding: 0 12px; }
+	.joystick { width: 106px; height: 106px; }
+	.joystick-knob { left: 30px; top: 30px; }
+	.action-button { min-width: 106px; max-width: 138px; padding: 0 10px; }
+}

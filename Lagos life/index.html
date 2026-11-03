@@ -5,9 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <meta name="theme-color" content="#101820">
   <title>Lagos Life Simulator</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <section class="auth-screen" id="registration-screen" aria-labelledby="registration-title">
+    <div class="auth-panel">
+      <div class="brand auth-brand"><span class="brand-mark">LL</span><span>LAGOS LIFE <small>SIMULATOR</small></span></div>
+      <div class="auth-kicker">WELCOME TO LAGOS</div>
+      <h1 id="registration-title">Create your resident profile</h1>
+      <p class="auth-intro">Register locally to begin your Lagos story. This preview stores your profile on this device only.</p>
+      <form id="registration-form" novalidate>
+        <label for="resident-name">Display name</label>
+        <input id="resident-name" name="name" type="text" autocomplete="name" maxlength="40" required placeholder="e.g. Tolu Ade" />
+        <label for="resident-email">Email address</label>
+        <input id="resident-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com" />
+        <label for="resident-password">Create password</label>
+        <input id="resident-password" name="password" type="password" autocomplete="new-password" minlength="6" required placeholder="At least 6 characters" />
+        <label for="resident-dob">Date of birth</label>
+        <input id="resident-dob" name="dob" type="date" required />
+        <label class="age-check" for="age-confirmation"><input id="age-confirmation" type="checkbox" required /> <span>I confirm that I am 18 years or older.</span></label>
+        <p class="auth-error" id="registration-error" role="alert" aria-live="polite"></p>
+        <button class="auth-submit" type="submit">ENTER LAGOS LIFE</button>
+      </form>
+      <p class="auth-foot">18+ age verification required · Local single-player preview</p>
+    </div>
+  </section>
   <main id="game-shell">
     <canvas id="game" aria-label="Lagos Life Simulator game"></canvas>
 
@@ -16,6 +38,7 @@
       <div class="stats">
         <div class="stat"><small>CASH</small><strong id="cash">₦100,000</strong></div>
         <div class="stat"><small>ENERGY</small><strong id="energy">100%</strong></div>
+        <button id="music-button" class="icon-button" aria-label="Turn music on" aria-pressed="false">♫</button>
         <button id="menu-button" class="icon-button" aria-label="Open menu">☰</button>
       </div>
     </header>
@@ -54,6 +77,7 @@
       <button class="menu-item" id="help-button">How to play <span>›</span></button>
       <button class="menu-item" id="save-button">Save game <span>✓</span></button>
       <button class="menu-item danger" id="reset-button">Start a new life <span>↻</span></button>
+      <p class="save-status" id="save-status" aria-live="polite">Progress saved locally</p>
       <p class="menu-foot">Version 0.1.0 · Single-player preview</p>
     </section>
   </main>

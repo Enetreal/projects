@@ -1,12 +1,17 @@
 Lagos Life Simulator — v0.1.0
-A mobile-first, single-player 2.5D/isometric life-simulation prototype set in Ikeja, Lagos.
+A mobile-first, single-player 2.5D/isometric life-simulation prototype covering representative districts across Lagos.
 What is playable
 Move around the first Ikeja neighbourhood with an on-screen touch joystick.
 Explore your small apartment, Mama Titi's Store, Ikeja Job Centre, Allen Bus Stop and a community clinic.
+Travel through Apapa, Lagos Island, Victoria Island, Ikoyi, Yaba, Surulere, Ikeja, Maryland, Gbagada, Lekki Phase 1, Ajah and Festac.
+Visit office landmarks including Marina Towers, VI Business Centre, Alausa Secretariat, Yaba Tech Hub, Lekki Startup Campus and Ajah Trade Centre.
 Start with ₦100,000 and a small apartment.
+Progress through four levels: learn the neighbourhood, accept a parcel-delivery job, complete a clinic check-up and then explore freely.
 Accept a parcel-delivery job, collect the parcel and deliver it for ₦15,000.
+Watch live traffic loop through the roads and pedestrians move around the neighbourhood.
 Rest at home to restore energy.
 Save progress locally in the browser.
+Complete the local registration form and calculated 18+ age verification before entering the simulator.
 Run it
 Quickest option
 Open index.html in a modern browser. The game uses vanilla JavaScript and Canvas; it has no build step and no external libraries.
@@ -21,10 +26,10 @@ Walk close to a building and tap the gold action button.
 Use the menu in the top-right to view help, profile, save or restart.
 Project files
 index.html — game screen and interface
-styles.css — responsive mobile UI
+style.css — responsive mobile UI
 game.js — world rendering, movement, interactions, mission and local save system
 Current prototype limitations
-This is the first playable slice, not the complete game. The world is a hand-drawn canvas scene with isometric projection, not a streamed 3D world. The first neighbourhood is a compact fictionalised Ikeja layout. Vehicles and pedestrians are decorative; driving, traffic AI, combat, rent cycles, expanded jobs, audio, cloud saves and multiplayer are not implemented yet.
+This is the first playable slice, not the complete game. The world is a hand-drawn canvas scene with isometric projection, not a streamed 3D world. The Lagos districts are a compact fictionalised layout. Vehicles and pedestrians are ambient traffic, while driving, combat, rent cycles, expanded office jobs, audio, cloud saves and multiplayer are not implemented yet.
 Next development milestones
 Improve the map and add collision boundaries, animated traffic and walking NPCs.
 Add vehicle entry/exit and a simple driving system.
