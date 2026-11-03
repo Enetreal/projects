@@ -239,11 +239,11 @@
     if(roads.some(road=>tree.x>=road.x-24&&tree.x<=road.x+road.w+24&&tree.y>=road.y-24&&tree.y<=road.y+road.h+24)) trees.splice(i,1);
   }
   const traffic = [
-    {x:180,y:704,speed:115,dir:1,color:"#d7b13d",axis:"x",kind:"danfo"},
-    {x:1510,y:720,speed:92,dir:-1,color:"#c85c45",axis:"x",kind:"danfo"},
-    {x:850,y:180,speed:105,dir:1,color:"#e1e1d6",axis:"y",kind:"danfo"},
-    {x:875,y:1240,speed:78,dir:-1,color:"#4c8a91",axis:"y"},
-    {x:400,y:395,speed:68,dir:1,color:"#b86a9c",axis:"x"}
+    {x:180,y:704,speed:115,dir:1,color:"#d7b13d",axis:"x",kind:"danfo",min:0,max:1800},
+    {x:1510,y:720,speed:92,dir:-1,color:"#c85c45",axis:"x",kind:"danfo",min:0,max:1800},
+    {x:850,y:180,speed:105,dir:1,color:"#e1e1d6",axis:"y",kind:"danfo",min:0,max:1400},
+    {x:875,y:1240,speed:78,dir:-1,color:"#4c8a91",axis:"y",min:0,max:1400},
+    {x:400,y:395,speed:68,dir:1,color:"#b86a9c",axis:"x",min:250,max:1400}
   ];
   const pedestrians = [
     {x:780,y:800,color:"#b8d4c5",skin:"#8f5a3c",speed:18,dir:1,phase:0},
@@ -676,12 +676,12 @@
     traffic.forEach(car=>{
       if(car.axis==="x") {
         car.x+=car.speed*car.dir*dt;
-        if(car.dir>0&&car.x>WORLD.w+60)car.x=-60;
-        if(car.dir<0&&car.x<-60)car.x=WORLD.w+60;
+        if(car.dir>0&&car.x>car.max+60) car.x=car.min-60;
+        if(car.dir<0&&car.x<car.min-60) car.x=car.max+60;
       } else {
         car.y+=car.speed*car.dir*dt;
-        if(car.dir>0&&car.y>WORLD.h+60)car.y=-60;
-        if(car.dir<0&&car.y<-60)car.y=WORLD.h+60;
+        if(car.dir>0&&car.y>car.max+60) car.y=car.min-60;
+        if(car.dir<0&&car.y<car.min-60) car.y=car.max+60;
       }
     });
     const pedestrianTime=performance.now();
