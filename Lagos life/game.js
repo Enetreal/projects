@@ -9,7 +9,7 @@
   const AUTH_KEY = "lagos-life-simulator-registration-v1";
   const API_TOKEN_KEY = "lagos-life-simulator-api-token-v1";
   const API_BASE = location.protocol === "http:" || location.protocol === "https:" ? "/api" : null;
-  const WORLD = { w: 2400, h: 1800 };
+  const WORLD = { w: 2800, h: 2100 };
   const TILE_W = 64, TILE_H = 32;
   const player = { x: 1040, y: 560, speed: 185, energy: 100, direction: 0 };
   const state = {
@@ -209,8 +209,11 @@
   ];
   places.push(
     {id:"balogun-market",name:"BALOGUN MARKET",x:520,y:520,w:175,h:108,color:"#a96552",roof:"#e2a04e",type:"market",label:"MARKET",goods:[{name:"Ankara fabric",price:18000},{name:"Leather sandals",price:8500},{name:"Beaded bag",price:12000}]},
-    {id:"mile12-market",name:"MILE 12 MARKET",x:1450,y:1040,w:180,h:110,color:"#688652",roof:"#d7ad4d",type:"market",label:"MARKET",goods:[{name:"Rice bag",price:12000},{name:"Fresh tomatoes",price:4500},{name:"Plantain bunch",price:3500}]},
-    {id:"computer-village",name:"COMPUTER VILLAGE",x:1620,y:760,w:180,h:115,color:"#536f87",roof:"#88b3bd",type:"market",label:"TECH MARKET",goods:[{name:"Android phone",price:85000},{name:"Power bank",price:12000},{name:"Wireless earbuds",price:7000}]},
+    {id:"mile12-market",name:"MILE 12 MARKET",x:1700,y:1040,w:180,h:110,color:"#688652",roof:"#d7ad4d",type:"market",label:"MARKET",goods:[{name:"Rice bag",price:12000},{name:"Fresh tomatoes",price:4500},{name:"Plantain bunch",price:3500}]},
+    {id:"computer-village",name:"COMPUTER VILLAGE",x:1700,y:850,w:180,h:115,color:"#536f87",roof:"#88b3bd",type:"market",label:"TECH MARKET",goods:[{name:"Android phone",price:85000},{name:"Power bank",price:12000},{name:"Wireless earbuds",price:7000}]},
+    {id:"quilox",name:"QUILOX",x:1250,y:560,w:155,h:105,color:"#6a3e68",roof:"#e05b8f",type:"club",label:"QUILOX",area:"VI",entry:8000},
+    {id:"rhapsodys",name:"RHAPSODY'S",x:1080,y:560,w:160,h:108,color:"#684d36",roof:"#e0a84a",type:"club",label:"RHAPSODY'S",area:"VI",entry:5000},
+    {id:"deuces",name:"DEUCES LOUNGE",x:700,y:850,w:165,h:108,color:"#3e5d6e",roof:"#d25f58",type:"club",label:"DEUCES",area:"IKEJA",entry:4000},
     {id:"marina-office",name:"MARINA TOWERS",x:520,y:260,w:150,h:115,color:"#607d8b",roof:"#a7c0c6",type:"office",label:"OFFICE"},
     {id:"vi-office",name:"VI BUSINESS CENTRE",x:1030,y:260,w:160,h:120,color:"#557f78",roof:"#8bb9ad",type:"office",label:"OFFICE"},
     {id:"alausa-office",name:"ALAUSA SECRETARIAT",x:1080,y:860,w:175,h:125,color:"#687b86",roof:"#a9b9bd",type:"office",label:"OFFICE"},
@@ -219,9 +222,9 @@
     {id:"ajah-office",name:"AJAH TRADE CENTRE",x:2200,y:700,w:160,h:110,color:"#8b765d",roof:"#c4a278",type:"office",label:"TRADE"}
   );
   const trees = [];
-  for (let i=0;i<75;i++) {
-    const x = 100 + ((i*197) % 1580);
-    const y = 90 + ((i*113) % 1220);
+  for (let i=0;i<115;i++) {
+    const x = 100 + ((i*197) % 2380);
+    const y = 90 + ((i*113) % 1820);
     if (Math.abs(x-890)>170 || Math.abs(y-710)>130) trees.push({x,y,r:10+(i%4)*2});
   }
   const roads = [
@@ -232,7 +235,10 @@
     {x:80,y:410,w:2050,h:82},
     {x:260,y:1450,w:1850,h:78},
     {x:1500,y:90,w:92,h:1420},
-    {x:2050,y:180,w:82,h:1250}
+    {x:2050,y:180,w:82,h:1250},
+    {x:0,y:1200,w:2400,h:82},
+    {x:1150,y:700,w:90,h:1100},
+    {x:1900,y:0,w:85,h:1800}
   ];
   for(let i=trees.length-1;i>=0;i--) {
     const tree=trees[i];
@@ -344,6 +350,11 @@
     if(b.type==="market") {
       ctx.fillStyle="#e94f3d";ctx.fillRect(p.x-w/2+5,p.y+depth-25,w-10,6);
       ctx.fillStyle="#f5d477";ctx.font="900 6px system-ui";ctx.textAlign="center";ctx.fillText("OPEN MARKET",p.x,p.y+depth-27);
+    }
+    if(b.type==="club") {
+      ctx.fillStyle="#ef5fbd";ctx.fillRect(p.x-w/2+4,p.y+depth-25,w-8,6);
+      ctx.fillStyle="#ffe39a";ctx.font="900 6px system-ui";ctx.textAlign="center";ctx.fillText("NIGHTLIFE",p.x,p.y+depth-27);
+      ctx.fillStyle="#f7b9f1";ctx.beginPath();ctx.arc(p.x-w/2+15,p.y+depth-31,2,0,Math.PI*2);ctx.arc(p.x+w/2-15,p.y+depth-31,2,0,Math.PI*2);ctx.fill();
     }
     if(office) {
       ctx.strokeStyle="#d5e6d3";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x,p.y-h/2-2);ctx.lineTo(p.x,p.y-h/2-19);ctx.stroke();
@@ -487,6 +498,7 @@
     if(p.type==="bus") return state.mission==="delivery"&&state.deliveryStage===2?"DELIVER PARCEL":"BUS STOP";
     if(p.type==="clinic") return "VISIT CLINIC";
     if(p.type==="market") return "VISIT MARKET";
+    if(p.type==="club") return "ENTER CLUB";
     if(p.type==="office") return "ENTER OFFICE";
     return "INTERACT";
   }
@@ -562,6 +574,12 @@
       ]);
     } else if(p.type==="market") {
       visitMarket(p);
+    } else if(p.type==="club") {
+      const clubEnergy=Math.min(100,state.energy+18);
+      openModal(p.name,`<p>Enjoy music, food and Lagos nightlife at this ${p.area} hotspot.</p><p><b>Entry:</b> ₦${p.entry.toLocaleString("en-NG")}<br><b>Energy after a night out:</b> ${Math.round(clubEnergy)}%</p>`,[
+        {label:`Pay ₦${p.entry.toLocaleString("en-NG")}`,run:()=>{if(state.cash<p.entry){showToast("You don't have enough cash for entry.");return;}state.cash-=p.entry;state.energy=clubEnergy;player.energy=state.energy;closeModal();showToast(`Good vibes at ${p.name}.`);updateUI();saveGame();}},
+        {label:"Leave",secondary:true,run:closeModal}
+      ]);
     } else if(p.type==="office") {
       openModal(p.name,`<p>This is one of Lagos' active business landmarks. Offices here connect residents to jobs, trade and the city's growing professional economy.</p><p><b>Area:</b> ${districtFor(p.x,p.y).name}</p>`,[
         {label:"Check opportunities",run:()=>{closeModal();showToast("No new office jobs yet. Keep exploring Lagos.");}},
