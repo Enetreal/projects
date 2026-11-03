@@ -14,6 +14,10 @@
       <div class="auth-kicker">WELCOME TO LAGOS</div>
       <h1 id="registration-title">Create your resident profile</h1>
       <p class="auth-intro">Register locally to begin your Lagos story. This preview stores your profile on this device only.</p>
+      <div class="auth-switch" role="tablist" aria-label="Account access">
+        <button id="register-tab" class="auth-tab active" type="button" role="tab" aria-selected="true">Register</button>
+        <button id="login-tab" class="auth-tab" type="button" role="tab" aria-selected="false">Log in</button>
+      </div>
       <form id="registration-form" novalidate>
         <label for="resident-name">Display name</label>
         <input id="resident-name" name="name" type="text" autocomplete="name" maxlength="40" required placeholder="e.g. Tolu Ade" />
@@ -26,6 +30,14 @@
         <label class="age-check" for="age-confirmation"><input id="age-confirmation" type="checkbox" required /> <span>I confirm that I am 18 years or older.</span></label>
         <p class="auth-error" id="registration-error" role="alert" aria-live="polite"></p>
         <button class="auth-submit" type="submit">ENTER LAGOS LIFE</button>
+      </form>
+      <form id="login-form" class="hidden" novalidate>
+        <label for="login-email">Email address</label>
+        <input id="login-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com" />
+        <label for="login-password">Password</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Your password" />
+        <p class="auth-error" id="login-error" role="alert" aria-live="polite"></p>
+        <button class="auth-submit" type="submit">LOG IN</button>
       </form>
       <p class="auth-foot">18+ age verification required · Local single-player preview</p>
     </div>
@@ -76,9 +88,10 @@
       <button class="menu-item" id="profile-button">My profile <span>›</span></button>
       <button class="menu-item" id="help-button">How to play <span>›</span></button>
       <button class="menu-item" id="save-button">Save game <span>✓</span></button>
+      <button class="menu-item" id="signout-button">Sign out <span>↪</span></button>
       <button class="menu-item danger" id="reset-button">Start a new life <span>↻</span></button>
       <p class="save-status" id="save-status" aria-live="polite">Progress saved locally</p>
-      <p class="menu-foot">Version 0.1.0 · Single-player preview</p>
+      <p class="menu-foot">Version 0.2.0 · Single-player preview</p>
     </section>
   </main>
   <script src="game.js"></script>

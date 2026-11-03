@@ -47,6 +47,8 @@
   const registrationScreen = $("registration-screen");
   const registrationForm = $("registration-form");
   const registrationError = $("registration-error");
+  const loginForm = $("login-form");
+  const loginError = $("login-error");
   const dateOfBirth = $("resident-dob");
   dateOfBirth.max = new Date().toISOString().slice(0,10);
 
@@ -59,6 +61,30 @@
     return Number.isNaN(age) ? -1 : age;
   }
 
+  function makeSalt() {
+    const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);
+    return Array.from(bytes,value=>value.toString(16).padStart(2,"0")).join("");
+  }
+  async function hashPassword(password,salt) {
+    const data=new TextEncoder().encode(`${salt}:${password}`);
+    const digest=await crypto.subtle.digest("SHA-256",data);
+    return Array.from(new Uint8Array(digest),value=>value.toString(16).padStart(2,"0")).join("");
+  }
+  function showAuthMode(mode) {
+    const login=mode==="login";
+    registrationForm.classList.toggle("hidden",login);
+    loginForm.classList.toggle("hidden",!login);
+    $("register-tab").classList.toggle("active",!login);
+    $("login-tab").classList.toggle("active",login);
+    $("register-tab").setAttribute("aria-selected",String(!login));
+    $("login-tab").setAttribute("aria-selected",String(login));
+    $("registration-title").textContent=login?"Welcome back":"Create your resident profile";
+    $("login-error").textContent="";
+    $("registration-error").textContent="";
+  }
+  $("register-tab").onclick=()=>showAuthMode("register");
+  $("login-tab").onclick=()=>showAuthMode("login");
+
   function loadRegistration() {
     try {
       const registration=JSON.parse(localStorage.getItem(AUTH_KEY));
@@ -69,7 +95,7 @@
     } catch(e) { console.warn("Registration could not be loaded",e); }
   }
 
-  registrationForm.addEventListener("submit",event=>{
+  registrationForm.addEventListener("submit",async event=>{
     event.preventDefault();
     registrationError.textContent="";
     const name=$("resident-name").value.trim();
@@ -94,11 +120,25 @@
     }
     state.profileName=name;
     try {
-      localStorage.setItem(AUTH_KEY,JSON.stringify({name,email,ageVerified:true,ageVerifiedAt:Date.now()}));
+      const salt=makeSalt(),passwordHash=await hashPassword(password,salt);
+      localStorage.setItem(AUTH_KEY,JSON.stringify({name,email:email.toLowerCase(),passwordHash,salt,ageVerified:true,ageVerifiedAt:Date.now()}));
       registrationScreen.classList.add("hidden");
       saveGame();
     } catch(e) {
       registrationError.textContent="Registration could not be saved on this browser.";
+    }
+  });
+  loginForm.addEventListener("submit",async event=>{
+    event.preventDefault();loginError.textContent="";
+    const email=$("login-email").value.trim().toLowerCase(),password=$("login-password").value;
+    try {
+      const account=JSON.parse(localStorage.getItem(AUTH_KEY)||"null");
+      if(!account||!account.passwordHash||account.email!==email) throw new Error("invalid");
+      const passwordHash=await hashPassword(password,account.salt);
+      if(passwordHash!==account.passwordHash) throw new Error("invalid");
+      state.profileName=account.name;registrationScreen.classList.add("hidden");loadGame();updateUI();
+    } catch(e) {
+      loginError.textContent="Email or password is incorrect.";
     }
   });
 
@@ -147,6 +187,10 @@
     {x:1500,y:90,w:92,h:1420},
     {x:2050,y:180,w:82,h:1250}
   ];
+  for(let i=trees.length-1;i>=0;i--) {
+    const tree=trees[i];
+    if(roads.some(road=>tree.x>=road.x-24&&tree.x<=road.x+road.w+24&&tree.y>=road.y-24&&tree.y<=road.y+road.h+24)) trees.splice(i,1);
+  }
   const traffic = [
     {x:180,y:704,speed:115,dir:1,color:"#d7b13d",axis:"x",kind:"danfo"},
     {x:1510,y:720,speed:92,dir:-1,color:"#c85c45",axis:"x",kind:"danfo"},
@@ -442,9 +486,18 @@
     if(!confirm("Start a new life? Your saved progress on this device will be replaced."))return;
     localStorage.removeItem(SAVE_KEY);location.reload();
   }
+  function signOut() {
+    $("menu-panel").classList.add("hidden");
+    closeModal();
+    showAuthMode("login");
+    registrationScreen.classList.remove("hidden");
+    $("login-email").value="";
+    $("login-password").value="";
+  }
   $("menu-button").onclick=()=>$("menu-panel").classList.toggle("hidden");
   $("close-menu").onclick=()=>$("menu-panel").classList.add("hidden");
   $("save-button").onclick=()=>{saveGame();$("menu-panel").classList.add("hidden");};
+  $("signout-button").onclick=signOut;
   $("reset-button").onclick=resetGame;
   $("profile-button").onclick=()=>{ $("menu-panel").classList.add("hidden");openModal("Your profile",`<p><b>Resident:</b> ${state.profileName}<br><b>Home:</b> Small apartment, Ikeja<br><b>Cash:</b> ₦${state.cash.toLocaleString("en-NG")}<br><b>Jobs completed:</b> ${state.jobCount}<br><b>Energy:</b> ${Math.round(state.energy)}%</p>`,[{label:"Close",run:closeModal}]);};
   $("help-button").onclick=()=>{ $("menu-panel").classList.add("hidden");openModal("How to play","<p><b>Move:</b> Drag the joystick, or use WASD / arrow keys on desktop.</p><p><b>Navigate:</b> Follow the pulsing NEXT marker to your current objective.</p><p><b>Interact:</b> Walk close to a building and tap the gold action button.</p><p><b>Earn:</b> Visit Ikeja Job Centre, accept the delivery job, collect the parcel at Mama Titi's Store and deliver it to Allen Bus Stop.</p><p><b>Rest:</b> Return to your apartment to restore energy. Your progress saves automatically every 30 seconds.</p>",[{label:"Got it",run:closeModal}]);};

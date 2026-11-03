@@ -1,16 +1,17 @@
-Lagos Life Simulator — v0.1.0
+Lagos Life Simulator — v0.2.0
 A mobile-first, single-player 2.5D/isometric life-simulation prototype covering representative districts across Lagos.
 What is playable
-Move around the first Ikeja neighbourhood with an on-screen touch joystick.
+Move around the first Ikeja neighbourhood with an on-screen touch joystick or WASD/arrow keys.
 Explore your small apartment, Mama Titi's Store, Ikeja Job Centre, Allen Bus Stop and a community clinic.
 Travel through Apapa, Lagos Island, Victoria Island, Ikoyi, Yaba, Surulere, Ikeja, Maryland, Gbagada, Lekki Phase 1, Ajah and Festac.
 Visit office landmarks including Marina Towers, VI Business Centre, Alausa Secretariat, Yaba Tech Hub, Lekki Startup Campus and Ajah Trade Centre.
 Start with ₦100,000 and a small apartment.
 Progress through four levels: learn the neighbourhood, accept a parcel-delivery job, complete a clinic check-up and then explore freely.
 Accept a parcel-delivery job, collect the parcel and deliver it for ₦15,000.
-Watch live traffic loop through the roads and pedestrians move around the neighbourhood.
+Watch live traffic loop through clear roads and pedestrians move around the neighbourhood.
 Rest at home to restore energy.
-Save progress locally in the browser.
+Follow pulsing objective waypoints and save progress locally in the browser, including automatic saves.
+Listen to generated background music with the top-bar music control.
 Complete the local registration form and calculated 18+ age verification before entering the simulator.
 Run it
 Quickest option
@@ -21,7 +22,7 @@ Some mobile browsers handle local files differently. Serve the folder over HTTP 
 python -m http.server 8000
 Then open http://localhost:8000 on the same device. For an Android phone, you can use a code editor with a built-in preview/server, or deploy the folder to a static host.
 Controls
-Drag the circular joystick at the bottom-left to walk.
+Drag the circular joystick at the bottom-left to walk, or use WASD/arrow keys on desktop.
 Walk close to a building and tap the gold action button.
 Use the menu in the top-right to view help, profile, save or restart.
 Project files
@@ -29,7 +30,7 @@ index.html — game screen and interface
 style.css — responsive mobile UI
 game.js — world rendering, movement, interactions, mission and local save system
 Current prototype limitations
-This is the first playable slice, not the complete game. The world is a hand-drawn canvas scene with isometric projection, not a streamed 3D world. The Lagos districts are a compact fictionalised layout. Vehicles and pedestrians are ambient traffic, while driving, combat, rent cycles, expanded office jobs, audio, cloud saves and multiplayer are not implemented yet.
+This is a compact single-player release, not the complete game. The world is a hand-drawn canvas scene with isometric projection, not a streamed 3D world. The Lagos districts are a compact fictionalised layout. Vehicles and pedestrians are ambient traffic, while driving, combat, rent cycles, expanded office jobs, cloud saves and multiplayer are not implemented yet.
 Next development milestones
 Improve the map and add collision boundaries, animated traffic and walking NPCs.
 Add vehicle entry/exit and a simple driving system.
