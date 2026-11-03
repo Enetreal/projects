@@ -371,9 +371,17 @@
   function drawPlayer() {
     const p=worldToScreen(player.x,player.y);
     ctx.fillStyle="rgba(0,0,0,.28)";ctx.beginPath();ctx.ellipse(p.x,p.y+7,11,5,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#e7a93e";ctx.beginPath();ctx.arc(p.x,p.y-14,7,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#233a43";ctx.fillRect(p.x-7,p.y-8,14,17);
-    ctx.fillStyle="#f1d6ae";ctx.fillRect(p.x-8,p.y+7,5,7);ctx.fillRect(p.x+3,p.y+7,5,7);
+    // Draw a readable human silhouette with simple clothing and facial details.
+    ctx.fillStyle="#3b241d";ctx.beginPath();ctx.arc(p.x,p.y-17,8,Math.PI,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#8f5a3c";ctx.beginPath();ctx.arc(p.x,p.y-14,6.5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#3b241d";ctx.beginPath();ctx.arc(p.x,p.y-18,6.8,Math.PI*1.08,Math.PI*1.92);ctx.fill();
+    ctx.fillStyle="#2a1e1a";ctx.beginPath();ctx.arc(p.x-2.4,p.y-14.5,0.8,0,Math.PI*2);ctx.arc(p.x+2.4,p.y-14.5,0.8,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle="#5c3029";ctx.lineWidth=1;ctx.beginPath();ctx.arc(p.x,p.y-12.5,2.1,0.15,Math.PI-.15);ctx.stroke();
+    ctx.fillStyle="#e0a93f";ctx.fillRect(p.x-2,p.y-8,4,3);
+    ctx.fillStyle="#23515a";ctx.beginPath();ctx.roundRect(p.x-8,p.y-6,16,16,3);ctx.fill();
+    ctx.fillStyle="#8f5a3c";ctx.fillRect(p.x-11,p.y-4,4,11);ctx.fillRect(p.x+7,p.y-4,4,11);
+    ctx.fillStyle="#1e3037";ctx.fillRect(p.x-7,p.y+8,6,9);ctx.fillRect(p.x+1,p.y+8,6,9);
+    ctx.fillStyle="#202326";ctx.fillRect(p.x-8,p.y+16,7,3);ctx.fillRect(p.x+1,p.y+16,7,3);
     ctx.strokeStyle="rgba(255,255,255,.65)";ctx.lineWidth=1;ctx.beginPath();ctx.arc(p.x,p.y-2,15,0,Math.PI*2);ctx.stroke();
   }
   function drawTraffic() {
