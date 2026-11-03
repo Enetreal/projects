@@ -63,6 +63,11 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background:
 .market-good small { display: block; margin-top: 3px; color: #91aaa0; font-size: 9px; }
 .market-good strong { color: #f1c15e; white-space: nowrap; }
 .market-note { margin-bottom: 0; color: #91aaa0 !important; font-size: 10px !important; }
+.route-list { display: grid; gap: 7px; margin: 14px 0; }
+.route-row { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; padding: 10px 11px; border: 1px solid rgba(255,255,255,.1); border-radius: 9px; background: rgba(8,18,21,.35); }
+.route-row b { font-size: 11px; }
+.route-row span { color: #f1c15e; font-size: 11px; font-weight: 900; }
+.route-row small { grid-column: 1 / -1; color: #91aaa0; font-size: 9px; }
 .living-room { position: relative; height: 210px; margin: 10px 0 16px; overflow: hidden; border: 1px solid rgba(255,255,255,.14); border-radius: 12px; background: #b87853; box-shadow: inset 0 -42px #8b5a48; }
 .room-wall { position: absolute; inset: 0 0 34px; background: linear-gradient(90deg, #d39a67 0 68%, #bd8057 68%); }
 .room-window { position: absolute; z-index: 1; top: 18px; left: 20px; width: 76px; height: 53px; border: 6px solid #704b42; background: #7ab0b2; box-shadow: inset 0 0 0 3px rgba(255,255,255,.18); }

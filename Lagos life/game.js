@@ -187,6 +187,12 @@
     { id:"busstop", name:"ALLEN BUS STOP", x:1230, y:820, w:150, h:72, color:"#8a7655", roof:"#b6a17b", type:"bus", label:"BUS STOP" },
     { id:"clinic", name:"COMMUNITY CLINIC", x:450, y:900, w:145, h:92, color:"#7796a2", roof:"#b4d0d7", type:"clinic", label:"CLINIC" }
   ];
+  const transportRoutes = [
+    {name:"Ikeja to Yaba", fare:500, destination:"Yaba Tech Hub", x:250, y:900},
+    {name:"Ikeja to Lagos Island", fare:700, destination:"Marina Towers", x:520, y:260},
+    {name:"Ikeja to Lekki", fare:1000, destination:"Lekki Startup Campus", x:1620, y:560},
+    {name:"Ikeja to Ajah", fare:1200, destination:"Ajah Trade Centre", x:2200, y:700}
+  ];
   const districts = [
     {name:"APAPA", subtitle:"PORT & LOGISTICS", x:180, y:360, color:"#bd805e"},
     {name:"LAGOS ISLAND", subtitle:"MARINA BUSINESS DISTRICT", x:520, y:250, color:"#d5a74d"},
@@ -240,10 +246,10 @@
     {x:400,y:395,speed:68,dir:1,color:"#b86a9c",axis:"x"}
   ];
   const pedestrians = [
-    {x:780,y:800,color:"#b8d4c5",speed:18,dir:1,phase:0},
-    {x:1100,y:870,color:"#a76c54",speed:14,dir:-1,phase:1.4},
-    {x:530,y:600,color:"#e5d5a1",speed:21,dir:1,phase:2.6},
-    {x:1300,y:540,color:"#d98d70",speed:16,dir:-1,phase:3.7}
+    {x:780,y:800,color:"#b8d4c5",skin:"#8f5a3c",speed:18,dir:1,phase:0},
+    {x:1100,y:870,color:"#a76c54",skin:"#6f432f",speed:14,dir:-1,phase:1.4},
+    {x:530,y:600,color:"#e5d5a1",skin:"#a86d48",speed:21,dir:1,phase:2.6},
+    {x:1300,y:540,color:"#d98d70",skin:"#7f4e38",speed:16,dir:-1,phase:3.7}
   ];
 
   let camera = {x:0,y:0}, dpr=1, width=0, height=0;
@@ -347,26 +353,41 @@
   }
   function drawCar(x,y,color,angle=0) {
     const p=worldToScreen(x,y);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(angle);
-    polygon([{x:-24,y:0},{x:-13,y:-12},{x:13,y:-12},{x:25,y:0},{x:16,y:11},{x:-17,y:11}],color,"#202b2b");
-    polygon([{x:-11,y:-9},{x:10,y:-9},{x:15,y:-1},{x:-16,y:-1}],"#b7d2d0");
-    ctx.fillStyle="#20272a";ctx.fillRect(-16,8,8,5);ctx.fillRect(12,8,8,5);
+    ctx.fillStyle="rgba(0,0,0,.28)";ctx.beginPath();ctx.ellipse(0,9,27,6,0,0,Math.PI*2);ctx.fill();
+    polygon([{x:-25,y:-5},{x:-18,y:-13},{x:11,y:-14},{x:23,y:-5},{x:25,y:6},{x:17,y:11},{x:-19,y:11},{x:-26,y:5}],color,"#202b2b");
+    polygon([{x:-13,y:-11},{x:7,y:-12},{x:15,y:-5},{x:-17,y:-5}],"#9fc2c2","#314b50");
+    ctx.fillStyle="#dbe8df";ctx.fillRect(-17,-3,32,3);
+    ctx.fillStyle="#f7d36b";ctx.fillRect(18,-2,4,4);
+    ctx.fillStyle="#e86a51";ctx.fillRect(-24,-2,4,4);
+    ctx.fillStyle="#20272a";ctx.fillRect(-17,7,8,6);ctx.fillRect(11,7,8,6);
+    ctx.fillStyle="#8b9b9b";ctx.fillRect(-15,8,4,2);ctx.fillRect(13,8,4,2);
     ctx.restore();
   }
   function drawDanfo(x,y,angle=0) {
     const p=worldToScreen(x,y);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(angle);
-    polygon([{x:-28,y:3},{x:-22,y:-12},{x:-15,y:-17},{x:18,y:-17},{x:27,y:-7},{x:29,y:7},{x:18,y:13},{x:-22,y:13}],"#e8c43c","#252d2c");
-    polygon([{x:-15,y:-13},{x:16,y:-13},{x:21,y:-6},{x:-19,y:-6}],"#243d48");
-    ctx.fillStyle="#285a91";ctx.fillRect(-24,-3,49,6);
-    ctx.fillStyle="#f3d54b";ctx.fillRect(-20,-2,40,3);
-    ctx.fillStyle="#20272a";ctx.fillRect(-20,10,9,5);ctx.fillRect(12,10,9,5);
+    ctx.fillStyle="rgba(0,0,0,.3)";ctx.beginPath();ctx.ellipse(0,10,31,7,0,0,Math.PI*2);ctx.fill();
+    polygon([{x:-29,y:6},{x:-25,y:-10},{x:-18,y:-17},{x:19,y:-17},{x:28,y:-8},{x:30,y:7},{x:19,y:14},{x:-23,y:14}],"#e8c43c","#252d2c");
+    polygon([{x:-16,y:-14},{x:16,y:-14},{x:21,y:-7},{x:-20,y:-7}],"#203d4b","#182b32");
+    ctx.fillStyle="#285a91";ctx.fillRect(-25,-4,51,7);
+    ctx.fillStyle="#f3d54b";ctx.fillRect(-21,-2,42,3);
+    ctx.fillStyle="#f8e4a0";ctx.fillRect(21,-2,4,4);
+    ctx.fillStyle="#d95f46";ctx.fillRect(-27,-2,4,4);
+    ctx.fillStyle="#20272a";ctx.fillRect(-21,10,10,6);ctx.fillRect(12,10,10,6);
+    ctx.fillStyle="#89918c";ctx.fillRect(-19,11,5,2);ctx.fillRect(15,11,5,2);
     ctx.fillStyle="#fff2bd";ctx.font="900 6px system-ui";ctx.textAlign="center";ctx.fillText("DANFO",0,-19);
     ctx.restore();
   }
-  function drawPerson(x,y,color,scale=1) {
+  function drawPerson(x,y,color,scale=1,skin="#8f5a3c") {
     const p=worldToScreen(x,y);
     ctx.fillStyle="rgba(0,0,0,.22)";ctx.beginPath();ctx.ellipse(p.x,p.y+5,7*scale,3*scale,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle=color;ctx.beginPath();ctx.arc(p.x,p.y-10*scale,5*scale,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#49362a";ctx.fillRect(p.x-4*scale,p.y-7*scale,8*scale,13*scale);
+    ctx.fillStyle="#32231f";ctx.beginPath();ctx.arc(p.x,p.y-14*scale,5.6*scale,Math.PI,Math.PI*2);ctx.fill();
+    ctx.fillStyle=skin;ctx.beginPath();ctx.arc(p.x,p.y-11.5*scale,5*scale,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#32231f";ctx.beginPath();ctx.arc(p.x,p.y-15*scale,5*scale,Math.PI*1.08,Math.PI*1.92);ctx.fill();
+    ctx.fillStyle="#211916";ctx.beginPath();ctx.arc(p.x-1.8*scale,p.y-12*scale,.55*scale,0,Math.PI*2);ctx.arc(p.x+1.8*scale,p.y-12*scale,.55*scale,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle= color;ctx.beginPath();ctx.roundRect(p.x-5.5*scale,p.y-6*scale,11*scale,11*scale,2*scale);ctx.fill();
+    ctx.fillStyle=skin;ctx.fillRect(p.x-7*scale,p.y-4*scale,2.4*scale,8*scale);ctx.fillRect(p.x+4.6*scale,p.y-4*scale,2.4*scale,8*scale);
+    ctx.fillStyle="#263039";ctx.fillRect(p.x-4.5*scale,p.y+5*scale,3.8*scale,9*scale);ctx.fillRect(p.x+.7*scale,p.y+5*scale,3.8*scale,9*scale);
+    ctx.fillStyle="#1e2022";ctx.fillRect(p.x-5*scale,p.y+13*scale,4.5*scale,2*scale);ctx.fillRect(p.x+.5*scale,p.y+13*scale,4.5*scale,2*scale);
   }
   function drawPlayer() {
     const p=worldToScreen(player.x,player.y);
@@ -391,7 +412,15 @@
     });
   }
   function drawPedestrians() {
-    pedestrians.forEach(person=>drawPerson(person.x,person.y,person.color,1));
+    const now=performance.now();
+    pedestrians.forEach(person=>drawPerson(person.x,person.y,person.color,1,person.skin));
+    pedestrians.forEach(person=>{
+      if(person.meetingUntil>now&&person.meetingText) {
+        const p=worldToScreen(person.x,person.y-30);
+        ctx.fillStyle="rgba(9,18,22,.92)";ctx.fillRect(p.x-30,p.y-12,60,17);
+        ctx.fillStyle="#f5e7bd";ctx.font="700 7px system-ui";ctx.textAlign="center";ctx.fillText(person.meetingText,p.x,p.y-1);
+      }
+    });
   }
   function objectivePlace() {
     if(state.mission==="intro") return places.find(place=>place.type==="job");
@@ -516,7 +545,14 @@
       if(state.mission==="delivery"&&state.deliveryStage===2) {
         openModal("Delivery completed",`<p>You delivered the parcel safely. The customer is happy and the job centre has paid you.</p><p class="reward">+₦15,000</p>`,[{label:"Collect payment",run:()=>{state.cash+=15000;state.jobCount++;state.mission="clinic";state.level=3;state.deliveryStage=0;closeModal();showToast("Level 3 unlocked. Visit the Community Clinic.");updateUI();saveGame();}}]);
       } else {
-        openModal("Allen Bus Stop","<p>Yellow buses and taxis move passengers around Ikeja from this busy stop.</p><p>Transport routes will be added in a future update.</p>",[{label:"Leave",run:closeModal}]);
+        const routes=transportRoutes.map(route=>`<div class="route-row"><b>${route.name}</b><span>₦${route.fare.toLocaleString("en-NG")}</span><small>${route.destination}</small></div>`).join("");
+        const actions=transportRoutes.map(route=>({label:`Take ${route.destination}`,run:()=>{
+          if(state.cash<route.fare){showToast("You don't have enough cash for this fare.");return;}
+          state.cash-=route.fare;player.x=route.x;player.y=route.y;state.energy=Math.max(0,state.energy-3);player.energy=state.energy;
+          closeModal();showToast(`Arrived at ${route.destination}.`);updateUI();saveGame();
+        }}));
+        actions.push({label:"Leave",secondary:true,run:closeModal});
+        openModal("Allen Bus Stop",`<p>Choose a danfo route from this busy Ikeja stop. Fares are paid from your cash.</p><div class="route-list">${routes}</div>`,actions);
       }
     } else if(p.type==="clinic") {
       const clinicMission=state.mission==="clinic";
@@ -648,12 +684,23 @@
         if(car.dir<0&&car.y<-60)car.y=WORLD.h+60;
       }
     });
+    const pedestrianTime=performance.now();
     pedestrians.forEach(person=>{
-      person.x+=Math.cos(person.phase+performance.now()/1800)*person.speed*person.dir*dt;
-      person.y+=Math.sin(person.phase+performance.now()/1800)*person.speed*.35*dt;
+      if(!person.meetingUntil||person.meetingUntil<=pedestrianTime) {
+        person.x+=Math.cos(person.phase+pedestrianTime/1800)*person.speed*person.dir*dt;
+        person.y+=Math.sin(person.phase+pedestrianTime/1800)*person.speed*.35*dt;
+      }
       person.x=Math.max(80,Math.min(WORLD.w-80,person.x));
       person.y=Math.max(80,Math.min(WORLD.h-80,person.y));
     });
+    for(let first=0;first<pedestrians.length;first++) for(let second=first+1;second<pedestrians.length;second++) {
+      const a=pedestrians[first],b=pedestrians[second];
+      if(Math.hypot(a.x-b.x,a.y-b.y)<34&&(!a.meetingUntil||a.meetingUntil<=pedestrianTime)&&(!b.meetingUntil||b.meetingUntil<=pedestrianTime)) {
+        const until=pedestrianTime+1800;
+        a.meetingUntil=until;b.meetingUntil=until;
+        a.meetingText="How far?";b.meetingText="I dey fine!";
+      }
+    }
     if(Date.now()-state.lastSave>30000) saveGame(false);
     camera.x+=(player.x-camera.x)*Math.min(1,dt*5);
     camera.y+=(player.y-camera.y)*Math.min(1,dt*5);
