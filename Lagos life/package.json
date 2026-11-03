@@ -1,0 +1,10 @@
+{
+  "name": "lagos-life-simulator",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Lagos Life Simulator game and local API backend",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check game.js && node --check server.js"
+  }
+}

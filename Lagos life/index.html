@@ -38,6 +38,19 @@
         <input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Your password" />
         <p class="auth-error" id="login-error" role="alert" aria-live="polite"></p>
         <button class="auth-submit" type="submit">LOG IN</button>
+        <button class="auth-link" id="forgot-password" type="button">Forgot password?</button>
+      </form>
+      <form id="reset-form" class="hidden" novalidate>
+        <p class="reset-note">Password recovery works on this device using your saved email address.</p>
+        <label for="reset-email">Email address</label>
+        <input id="reset-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com" />
+        <label for="reset-password">New password</label>
+        <input id="reset-password" name="password" type="password" autocomplete="new-password" minlength="6" required placeholder="At least 6 characters" />
+        <label for="reset-confirm">Confirm new password</label>
+        <input id="reset-confirm" name="confirm" type="password" autocomplete="new-password" minlength="6" required placeholder="Repeat your password" />
+        <p class="auth-error" id="reset-error" role="alert" aria-live="polite"></p>
+        <button class="auth-submit" type="submit">RESET PASSWORD</button>
+        <button class="auth-link" id="back-to-login" type="button">Back to log in</button>
       </form>
       <p class="auth-foot">18+ age verification required · Local single-player preview</p>
     </div>

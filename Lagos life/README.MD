@@ -17,10 +17,19 @@ Run it
 Quickest option
 Open index.html in a modern browser. The game uses vanilla JavaScript and Canvas; it has no build step and no external libraries.
 Recommended local server
-Some mobile browsers handle local files differently. Serve the folder over HTTP instead:
-# Python 3
-python -m http.server 8000
-Then open http://localhost:8000 on the same device. For an Android phone, you can use a code editor with a built-in preview/server, or deploy the folder to a static host.
+Some mobile browsers handle local files differently. Serve the folder with the included Node backend:
+npm start
+Then open http://localhost:3000 on the same device. The backend stores account records and cloud saves in the local `data/` folder.
+
+Backend API
+The dependency-free Node server in `server.js` provides:
+- `GET /api/health` — service health check.
+- `POST /api/register` — creates an account from the client-side password hash.
+- `POST /api/login` — returns a bearer session token.
+- `GET /api/save` — loads the authenticated player's cloud save.
+- `PUT /api/save` — stores the authenticated player's game state.
+
+Run `npm run check` to validate both the game and backend scripts.
 Controls
 Drag the circular joystick at the bottom-left to walk, or use WASD/arrow keys on desktop.
 Walk close to a building and tap the gold action button.
@@ -30,10 +39,9 @@ index.html — game screen and interface
 style.css — responsive mobile UI
 game.js — world rendering, movement, interactions, mission and local save system
 Current prototype limitations
-This is a compact single-player release, not the complete game. The world is a hand-drawn canvas scene with isometric projection, not a streamed 3D world. The Lagos districts are a compact fictionalised layout. Vehicles and pedestrians are ambient traffic, while driving, combat, rent cycles, expanded office jobs, cloud saves and multiplayer are not implemented yet.
+This is a compact single-player release, not the complete game. The world is a hand-drawn canvas scene with isometric projection, not a streamed 3D world. The Lagos districts are a compact fictionalised layout. Vehicles and pedestrians are ambient traffic, while driving, combat, rent cycles, expanded office jobs and multiplayer are not implemented yet. The backend is intended for local development and does not yet include production deployment, email verification or a database.
 Next development milestones
 Improve the map and add collision boundaries, animated traffic and walking NPCs.
 Add vehicle entry/exit and a simple driving system.
 Add more jobs, expenses, shops, property upgrades and character customisation.
-Add a backend account system and cloud saves.
 Add multiplayer using a server-authoritative real-time layer (e.g. Socket.IO).

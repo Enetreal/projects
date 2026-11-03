@@ -7,15 +7,29 @@
 
   const SAVE_KEY = "lagos-life-simulator-save-v1";
   const AUTH_KEY = "lagos-life-simulator-registration-v1";
+  const API_TOKEN_KEY = "lagos-life-simulator-api-token-v1";
+  const API_BASE = location.protocol === "http:" || location.protocol === "https:" ? "/api" : null;
   const WORLD = { w: 2400, h: 1800 };
   const TILE_W = 64, TILE_H = 32;
   const player = { x: 1040, y: 560, speed: 185, energy: 100, direction: 0 };
   const state = {
     cash: 100000, energy: 100, mission: "intro", deliveryStage: 0,
-    hasApartment: true, jobCount: 0, level: 1, profileName: "New Ikeja Resident", lastSave: 0
+    hasApartment: true, jobCount: 0, level: 1, profileName: "New Ikeja Resident", lastSave: 0,
+    inventory: {}
   };
   let audioContext = null, musicTimer = null, musicStep = 0;
   const musicNotes = [261.63, 329.63, 392, 493.88, 392, 329.63, 293.66, 392];
+
+  async function apiRequest(path, options={}) {
+    if(!API_BASE) throw new Error("Backend unavailable");
+    const headers={"Content-Type":"application/json",...(options.headers||{})};
+    const token=localStorage.getItem(API_TOKEN_KEY);
+    if(token)headers.Authorization=`Bearer ${token}`;
+    const response=await fetch(`${API_BASE}${path}`,{...options,headers});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"Backend request failed");
+    return data;
+  }
 
   function playMusicNote() {
     if(!audioContext) return;
@@ -49,6 +63,8 @@
   const registrationError = $("registration-error");
   const loginForm = $("login-form");
   const loginError = $("login-error");
+  const resetForm = $("reset-form");
+  const resetError = $("reset-error");
   const dateOfBirth = $("resident-dob");
   dateOfBirth.max = new Date().toISOString().slice(0,10);
 
@@ -72,18 +88,23 @@
   }
   function showAuthMode(mode) {
     const login=mode==="login";
-    registrationForm.classList.toggle("hidden",login);
-    loginForm.classList.toggle("hidden",!login);
-    $("register-tab").classList.toggle("active",!login);
-    $("login-tab").classList.toggle("active",login);
+    const reset=mode==="reset";
+    registrationForm.classList.toggle("hidden",login||reset);
+    loginForm.classList.toggle("hidden",!login||reset);
+    resetForm.classList.toggle("hidden",!reset);
+    $("register-tab").classList.toggle("active",!login&&!reset);
+    $("login-tab").classList.toggle("active",login||reset);
     $("register-tab").setAttribute("aria-selected",String(!login));
-    $("login-tab").setAttribute("aria-selected",String(login));
-    $("registration-title").textContent=login?"Welcome back":"Create your resident profile";
+    $("login-tab").setAttribute("aria-selected",String(login||reset));
+    $("registration-title").textContent=reset?"Reset your password":login?"Welcome back":"Create your resident profile";
     $("login-error").textContent="";
     $("registration-error").textContent="";
+    resetError.textContent="";
   }
   $("register-tab").onclick=()=>showAuthMode("register");
   $("login-tab").onclick=()=>showAuthMode("login");
+  $("forgot-password").onclick=()=>showAuthMode("reset");
+  $("back-to-login").onclick=()=>showAuthMode("login");
 
   function loadRegistration() {
     try {
@@ -122,6 +143,7 @@
     try {
       const salt=makeSalt(),passwordHash=await hashPassword(password,salt);
       localStorage.setItem(AUTH_KEY,JSON.stringify({name,email:email.toLowerCase(),passwordHash,salt,ageVerified:true,ageVerifiedAt:Date.now()}));
+      apiRequest("/register",{method:"POST",body:JSON.stringify({name,email:email.toLowerCase(),passwordHash,salt,ageVerified:true})}).catch(()=>{});
       registrationScreen.classList.add("hidden");
       saveGame();
     } catch(e) {
@@ -136,9 +158,25 @@
       if(!account||!account.passwordHash||account.email!==email) throw new Error("invalid");
       const passwordHash=await hashPassword(password,account.salt);
       if(passwordHash!==account.passwordHash) throw new Error("invalid");
+      apiRequest("/login",{method:"POST",body:JSON.stringify({email,passwordHash})}).then(data=>localStorage.setItem(API_TOKEN_KEY,data.token)).catch(()=>{});
       state.profileName=account.name;registrationScreen.classList.add("hidden");loadGame();updateUI();
     } catch(e) {
       loginError.textContent="Email or password is incorrect.";
+    }
+  });
+  resetForm.addEventListener("submit",async event=>{
+    event.preventDefault();resetError.textContent="";
+    const email=$("reset-email").value.trim().toLowerCase(),password=$("reset-password").value,confirmation=$("reset-confirm").value;
+    if(password.length<6){resetError.textContent="Your password must be at least 6 characters.";return;}
+    if(password!==confirmation){resetError.textContent="The passwords do not match.";return;}
+    try {
+      const account=JSON.parse(localStorage.getItem(AUTH_KEY)||"null");
+      if(!account||account.email!==email) throw new Error("invalid");
+      const salt=makeSalt(),passwordHash=await hashPassword(password,salt);
+      localStorage.setItem(AUTH_KEY,JSON.stringify({...account,passwordHash,salt}));
+      showAuthMode("login");$("login-email").value=email;showToast("Password reset. You can now log in.");
+    } catch(e) {
+      resetError.textContent="We could not find an account with that email on this device.";
     }
   });
 
@@ -164,6 +202,9 @@
     {name:"FESTAC", subtitle:"COMMUNITY & TRADE", x:170, y:1450, color:"#858f70"}
   ];
   places.push(
+    {id:"balogun-market",name:"BALOGUN MARKET",x:520,y:520,w:175,h:108,color:"#a96552",roof:"#e2a04e",type:"market",label:"MARKET",goods:[{name:"Ankara fabric",price:18000},{name:"Leather sandals",price:8500},{name:"Beaded bag",price:12000}]},
+    {id:"mile12-market",name:"MILE 12 MARKET",x:1450,y:1040,w:180,h:110,color:"#688652",roof:"#d7ad4d",type:"market",label:"MARKET",goods:[{name:"Rice bag",price:12000},{name:"Fresh tomatoes",price:4500},{name:"Plantain bunch",price:3500}]},
+    {id:"computer-village",name:"COMPUTER VILLAGE",x:1620,y:760,w:180,h:115,color:"#536f87",roof:"#88b3bd",type:"market",label:"TECH MARKET",goods:[{name:"Android phone",price:85000},{name:"Power bank",price:12000},{name:"Wireless earbuds",price:7000}]},
     {id:"marina-office",name:"MARINA TOWERS",x:520,y:260,w:150,h:115,color:"#607d8b",roof:"#a7c0c6",type:"office",label:"OFFICE"},
     {id:"vi-office",name:"VI BUSINESS CENTRE",x:1030,y:260,w:160,h:120,color:"#557f78",roof:"#8bb9ad",type:"office",label:"OFFICE"},
     {id:"alausa-office",name:"ALAUSA SECRETARIAT",x:1080,y:860,w:175,h:125,color:"#687b86",roof:"#a9b9bd",type:"office",label:"OFFICE"},
@@ -294,6 +335,10 @@
       polygon([{x:p.x-w/2+3,y:p.y+depth-25},{x:p.x-2,y:p.y+h/2+depth-13},{x:p.x-2,y:p.y+h/2+depth-5},{x:p.x-w/2+3,y:p.y+depth-17}],"#e6b34b");
       ctx.fillStyle="#fff2bd";ctx.font="900 6px system-ui";ctx.textAlign="center";ctx.fillText("SHOP",p.x-w/4,p.y+depth-25);
     }
+    if(b.type==="market") {
+      ctx.fillStyle="#e94f3d";ctx.fillRect(p.x-w/2+5,p.y+depth-25,w-10,6);
+      ctx.fillStyle="#f5d477";ctx.font="900 6px system-ui";ctx.textAlign="center";ctx.fillText("OPEN MARKET",p.x,p.y+depth-27);
+    }
     if(office) {
       ctx.strokeStyle="#d5e6d3";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x,p.y-h/2-2);ctx.lineTo(p.x,p.y-h/2-19);ctx.stroke();
       ctx.fillStyle="#e6b75f";ctx.beginPath();ctx.arc(p.x,p.y-h/2-21,3,0,Math.PI*2);ctx.fill();
@@ -333,7 +378,7 @@
   }
   function drawTraffic() {
     traffic.forEach(car=>{
-      const angle=car.axis==="x" ? (car.dir>0 ? .08 : -.08) : (car.dir>0 ? Math.PI/2 : -Math.PI/2);
+      const angle=car.axis==="x" ? (car.dir>0 ? 0 : Math.PI) : (car.dir>0 ? Math.PI/2 : -Math.PI/2);
       if(car.kind==="danfo")drawDanfo(car.x,car.y,angle);else drawCar(car.x,car.y,car.color,angle);
     });
   }
@@ -404,6 +449,7 @@
     if(p.type==="job") return "FIND WORK";
     if(p.type==="bus") return state.mission==="delivery"&&state.deliveryStage===2?"DELIVER PARCEL":"BUS STOP";
     if(p.type==="clinic") return "VISIT CLINIC";
+    if(p.type==="market") return "VISIT MARKET";
     if(p.type==="office") return "ENTER OFFICE";
     return "INTERACT";
   }
@@ -423,6 +469,19 @@
     $("modal").classList.remove("hidden");
   }
   function closeModal(){modalOpen=false;$("modal").classList.add("hidden");}
+  function visitMarket(market) {
+    const goods=market.goods.map((good,index)=>{
+      const owned=state.inventory[good.name]||0;
+      return `<div class="market-good"><div><b>${good.name}</b><small>Owned: ${owned}</small></div><strong>₦${good.price.toLocaleString("en-NG")}</strong></div>`;
+    }).join("");
+    const actions=market.goods.map(good=>({label:`Buy ${good.name}`,run:()=>{
+      if(state.cash<good.price){showToast("You don't have enough cash for that item.");return;}
+      state.cash-=good.price;state.inventory[good.name]=(state.inventory[good.name]||0)+1;
+      closeModal();showToast(`${good.name} added to your inventory.`);updateUI();saveGame();
+    }}));
+    actions.push({label:"Leave market",secondary:true,run:closeModal});
+    openModal(market.name,`<p>${market.id==="balogun-market"?"Lagos Island's famous fashion and textile market.":market.id==="mile12-market"?"A lively food market bringing fresh produce into the city.":"Lagos' busy technology and electronics trading district."}</p><div class="market-list">${goods}</div><p class="market-note">Your purchases are saved locally and stay with you as you explore Lagos.</p>`,actions);
+  }
   $("close-modal").onclick=closeModal;
   function interact(p) {
     if(p.type==="home") {
@@ -457,6 +516,8 @@
         {label:"Pay ₦2,000",run:()=>{if(state.cash<2000){showToast("You don't have enough cash.");return;}state.cash-=2000;state.energy=100;if(clinicMission){state.mission="free";state.level=4;}closeModal();showToast(clinicMission?"Level 4 unlocked. Ikeja is yours to explore.":"You feel better. Energy restored.");updateUI();saveGame();}},
         {label:"Leave",secondary:true,run:closeModal}
       ]);
+    } else if(p.type==="market") {
+      visitMarket(p);
     } else if(p.type==="office") {
       openModal(p.name,`<p>This is one of Lagos' active business landmarks. Offices here connect residents to jobs, trade and the city's growing professional economy.</p><p><b>Area:</b> ${districtFor(p.x,p.y).name}</p>`,[
         {label:"Check opportunities",run:()=>{closeModal();showToast("No new office jobs yet. Keep exploring Lagos.");}},
@@ -470,16 +531,27 @@
   function saveGame(notify=true) {
     state.lastSave=Date.now();
     const payload={...state,player:{x:player.x,y:player.y},savedAt:Date.now()};
-    try{localStorage.setItem(SAVE_KEY,JSON.stringify(payload));updateSaveStatus();if(notify)showToast("Game saved on this device.");}catch(e){showToast("Could not save on this browser.");}
+    try{
+      localStorage.setItem(SAVE_KEY,JSON.stringify(payload));
+      apiRequest("/save",{method:"PUT",body:JSON.stringify({state:payload})}).catch(()=>{});
+      updateSaveStatus();if(notify)showToast("Game saved on this device.");
+    }catch(e){showToast("Could not save on this browser.");}
   }
   function loadGame() {
     try {
       const raw=localStorage.getItem(SAVE_KEY);if(!raw)return;
       const s=JSON.parse(raw);Object.assign(state,s);
+      if(!state.inventory||typeof state.inventory!=="object")state.inventory={};
       if(!Number.isFinite(state.level))state.level=state.mission==="delivery"?2:state.mission==="clinic"?3:1;
       if(s.player){player.x=s.player.x;player.y=s.player.y;}
       state.lastSave=s.savedAt||0;updateSaveStatus();
       player.energy=state.energy;
+      apiRequest("/save").then(result=>{
+        if(!result.save||!result.save.state)return;
+        const cloud=result.save.state;Object.assign(state,cloud);
+        if(cloud.player){player.x=cloud.player.x;player.y=cloud.player.y;}
+        state.lastSave=result.save.savedAt||state.lastSave;player.energy=state.energy;updateSaveStatus();updateUI();
+      }).catch(()=>{});
     }catch(e){console.warn("Save could not be loaded",e);}
   }
   function resetGame() {
