@@ -1,1 +1,10 @@
-{}
+{
+  "wizzarddguru@gmail.com": {
+    "name": "Enet",
+    "email": "wizzarddguru@gmail.com",
+    "passwordHash": "09a41cce5cf532cf033af8459c585ebd370f135326191c74bf20d0754829e69c",
+    "salt": "cc49476c52b76f9a9e3c4b7a7bf81649",
+    "ageVerified": true,
+    "createdAt": 1796022276972
+  }
+}

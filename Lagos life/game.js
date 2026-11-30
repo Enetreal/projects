@@ -9,7 +9,7 @@
   const AUTH_KEY = "lagos-life-simulator-registration-v1";
   const API_TOKEN_KEY = "lagos-life-simulator-api-token-v1";
   const API_BASE = location.protocol === "http:" || location.protocol === "https:" ? "/api" : null;
-  const WORLD = { w: 2800, h: 2100 };
+  const WORLD = { w: 2400, h: 1800 };
   const TILE_W = 64, TILE_H = 32;
   const player = { x: 1040, y: 560, speed: 185, energy: 100, direction: 0 };
   const state = {
@@ -209,11 +209,11 @@
   ];
   places.push(
     {id:"balogun-market",name:"BALOGUN MARKET",x:520,y:520,w:175,h:108,color:"#a96552",roof:"#e2a04e",type:"market",label:"MARKET",goods:[{name:"Ankara fabric",price:18000},{name:"Leather sandals",price:8500},{name:"Beaded bag",price:12000}]},
-    {id:"mile12-market",name:"MILE 12 MARKET",x:1700,y:1040,w:180,h:110,color:"#688652",roof:"#d7ad4d",type:"market",label:"MARKET",goods:[{name:"Rice bag",price:12000},{name:"Fresh tomatoes",price:4500},{name:"Plantain bunch",price:3500}]},
-    {id:"computer-village",name:"COMPUTER VILLAGE",x:1700,y:850,w:180,h:115,color:"#536f87",roof:"#88b3bd",type:"market",label:"TECH MARKET",goods:[{name:"Android phone",price:85000},{name:"Power bank",price:12000},{name:"Wireless earbuds",price:7000}]},
-    {id:"quilox",name:"QUILOX",x:1250,y:560,w:155,h:105,color:"#6a3e68",roof:"#e05b8f",type:"club",label:"QUILOX",area:"VI",entry:8000},
-    {id:"rhapsodys",name:"RHAPSODY'S",x:1080,y:560,w:160,h:108,color:"#684d36",roof:"#e0a84a",type:"club",label:"RHAPSODY'S",area:"VI",entry:5000},
-    {id:"deuces",name:"DEUCES LOUNGE",x:700,y:850,w:165,h:108,color:"#3e5d6e",roof:"#d25f58",type:"club",label:"DEUCES",area:"IKEJA",entry:4000},
+    {id:"mile12-market",name:"MILE 12 MARKET",x:1450,y:1040,w:180,h:110,color:"#688652",roof:"#d7ad4d",type:"market",label:"MARKET",goods:[{name:"Rice bag",price:12000},{name:"Fresh tomatoes",price:4500},{name:"Plantain bunch",price:3500}]},
+    {id:"computer-village",name:"COMPUTER VILLAGE",x:1620,y:760,w:180,h:115,color:"#536f87",roof:"#88b3bd",type:"market",label:"TECH MARKET",goods:[{name:"Android phone",price:85000},{name:"Power bank",price:12000},{name:"Wireless earbuds",price:7000}]},
+    {id:"quilox",name:"QUILOX",x:1250,y:330,w:155,h:105,color:"#6a3e68",roof:"#e05b8f",type:"club",label:"QUILOX",area:"VI",entry:8000},
+    {id:"rhapsodys",name:"RHAPSODY'S",x:1080,y:430,w:160,h:108,color:"#684d36",roof:"#e0a84a",type:"club",label:"RHAPSODY'S",area:"VI",entry:5000},
+    {id:"deuces",name:"DEUCES LOUNGE",x:700,y:780,w:165,h:108,color:"#3e5d6e",roof:"#d25f58",type:"club",label:"DEUCES",area:"IKEJA",entry:4000},
     {id:"marina-office",name:"MARINA TOWERS",x:520,y:260,w:150,h:115,color:"#607d8b",roof:"#a7c0c6",type:"office",label:"OFFICE"},
     {id:"vi-office",name:"VI BUSINESS CENTRE",x:1030,y:260,w:160,h:120,color:"#557f78",roof:"#8bb9ad",type:"office",label:"OFFICE"},
     {id:"alausa-office",name:"ALAUSA SECRETARIAT",x:1080,y:860,w:175,h:125,color:"#687b86",roof:"#a9b9bd",type:"office",label:"OFFICE"},
@@ -222,9 +222,9 @@
     {id:"ajah-office",name:"AJAH TRADE CENTRE",x:2200,y:700,w:160,h:110,color:"#8b765d",roof:"#c4a278",type:"office",label:"TRADE"}
   );
   const trees = [];
-  for (let i=0;i<115;i++) {
-    const x = 100 + ((i*197) % 2380);
-    const y = 90 + ((i*113) % 1820);
+  for (let i=0;i<75;i++) {
+    const x = 100 + ((i*197) % 1580);
+    const y = 90 + ((i*113) % 1220);
     if (Math.abs(x-890)>170 || Math.abs(y-710)>130) trees.push({x,y,r:10+(i%4)*2});
   }
   const roads = [
@@ -235,19 +235,16 @@
     {x:80,y:410,w:2050,h:82},
     {x:260,y:1450,w:1850,h:78},
     {x:1500,y:90,w:92,h:1420},
-    {x:2050,y:180,w:82,h:1250},
-    {x:0,y:1200,w:2400,h:82},
-    {x:1150,y:700,w:90,h:1100},
-    {x:1900,y:0,w:85,h:1800}
+    {x:2050,y:180,w:82,h:1250}
   ];
   for(let i=trees.length-1;i>=0;i--) {
     const tree=trees[i];
     if(roads.some(road=>tree.x>=road.x-24&&tree.x<=road.x+road.w+24&&tree.y>=road.y-24&&tree.y<=road.y+road.h+24)) trees.splice(i,1);
   }
   const traffic = [
-    {x:180,y:704,speed:115,dir:1,color:"#d7b13d",axis:"x",kind:"danfo",min:0,max:1800},
-    {x:1510,y:720,speed:92,dir:-1,color:"#c85c45",axis:"x",kind:"danfo",min:0,max:1800},
-    {x:850,y:180,speed:105,dir:1,color:"#e1e1d6",axis:"y",kind:"danfo",min:0,max:1400},
+    {x:180,y:704,speed:115,dir:1,color:"#d7b13d",axis:"x",kind:"car",min:0,max:1800},
+    {x:1510,y:720,speed:92,dir:-1,color:"#c85c45",axis:"x",kind:"car",min:0,max:1800},
+    {x:850,y:180,speed:105,dir:1,color:"#e1e1d6",axis:"y",kind:"car",min:0,max:1400},
     {x:875,y:1240,speed:78,dir:-1,color:"#4c8a91",axis:"y",min:0,max:1400},
     {x:400,y:395,speed:68,dir:1,color:"#b86a9c",axis:"x",min:250,max:1400}
   ];
@@ -418,8 +415,8 @@
   }
   function drawTraffic() {
     traffic.forEach(car=>{
-      const angle=car.axis==="x" ? (car.dir>0 ? 0 : Math.PI) : (car.dir>0 ? Math.PI/2 : -Math.PI/2);
-      if(car.kind==="danfo")drawDanfo(car.x,car.y,angle);else drawCar(car.x,car.y,car.color,angle);
+      const angle=car.axis=== "x" ? (car.dir>0 ? 0 : Math.PI) : (car.dir>0 ? Math.PI/2 : -Math.PI/2);
+      drawCar(car.x,car.y,car.color,angle);
     });
   }
   function drawPedestrians() {
@@ -453,7 +450,7 @@
   function drawWorld() {
     drawGround();
     // Objects sorted by approximate depth to create a layered isometric scene.
-    const items = [...places.map(b=>({y:b.y+b.h/2,fn:()=>drawBuilding(b)})),
+    const items = [...places.map(b=>({y:b.y+b.h/2,fn:()=>drawBuilding(b})),
       ...trees.map(t=>({y:t.y,fn:()=>drawTree(t)})),
       {y:player.y,fn:drawPlayer}].sort((a,b)=>a.y-b.y);
     items.forEach(i=>i.fn());
