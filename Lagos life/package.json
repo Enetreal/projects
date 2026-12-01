@@ -5,6 +5,8 @@
   "description": "Lagos Life Simulator game and local API backend",
   "scripts": {
     "start": "node server.js",
-    "check": "node --check game.js && node --check server.js"
+    "check": "node --check game.js && node --check server.js && node --check build.js",
+    "build": "node build.js",
+    "deploy": "npm run build && npx wrangler pages deploy dist"
   }
 }

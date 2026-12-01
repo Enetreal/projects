@@ -371,20 +371,6 @@
     ctx.fillStyle="#8b9b9b";ctx.fillRect(-15,8,4,2);ctx.fillRect(13,8,4,2);
     ctx.restore();
   }
-  function drawDanfo(x,y,angle=0) {
-    const p=worldToScreen(x,y);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(angle);
-    ctx.fillStyle="rgba(0,0,0,.3)";ctx.beginPath();ctx.ellipse(0,10,31,7,0,0,Math.PI*2);ctx.fill();
-    polygon([{x:-29,y:6},{x:-25,y:-10},{x:-18,y:-17},{x:19,y:-17},{x:28,y:-8},{x:30,y:7},{x:19,y:14},{x:-23,y:14}],"#e8c43c","#252d2c");
-    polygon([{x:-16,y:-14},{x:16,y:-14},{x:21,y:-7},{x:-20,y:-7}],"#203d4b","#182b32");
-    ctx.fillStyle="#285a91";ctx.fillRect(-25,-4,51,7);
-    ctx.fillStyle="#f3d54b";ctx.fillRect(-21,-2,42,3);
-    ctx.fillStyle="#f8e4a0";ctx.fillRect(21,-2,4,4);
-    ctx.fillStyle="#d95f46";ctx.fillRect(-27,-2,4,4);
-    ctx.fillStyle="#20272a";ctx.fillRect(-21,10,10,6);ctx.fillRect(12,10,10,6);
-    ctx.fillStyle="#89918c";ctx.fillRect(-19,11,5,2);ctx.fillRect(15,11,5,2);
-    ctx.fillStyle="#fff2bd";ctx.font="900 6px system-ui";ctx.textAlign="center";ctx.fillText("DANFO",0,-19);
-    ctx.restore();
-  }
   function drawPerson(x,y,color,scale=1,skin="#8f5a3c") {
     const p=worldToScreen(x,y);
     ctx.fillStyle="rgba(0,0,0,.22)";ctx.beginPath();ctx.ellipse(p.x,p.y+5,7*scale,3*scale,0,0,Math.PI*2);ctx.fill();
@@ -392,7 +378,7 @@
     ctx.fillStyle=skin;ctx.beginPath();ctx.arc(p.x,p.y-11.5*scale,5*scale,0,Math.PI*2);ctx.fill();
     ctx.fillStyle="#32231f";ctx.beginPath();ctx.arc(p.x,p.y-15*scale,5*scale,Math.PI*1.08,Math.PI*1.92);ctx.fill();
     ctx.fillStyle="#211916";ctx.beginPath();ctx.arc(p.x-1.8*scale,p.y-12*scale,.55*scale,0,Math.PI*2);ctx.arc(p.x+1.8*scale,p.y-12*scale,.55*scale,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle= color;ctx.beginPath();ctx.roundRect(p.x-5.5*scale,p.y-6*scale,11*scale,11*scale,2*scale);ctx.fill();
+    ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(p.x-5.5*scale,p.y-6*scale,11*scale,11*scale,2*scale);ctx.fill();
     ctx.fillStyle=skin;ctx.fillRect(p.x-7*scale,p.y-4*scale,2.4*scale,8*scale);ctx.fillRect(p.x+4.6*scale,p.y-4*scale,2.4*scale,8*scale);
     ctx.fillStyle="#263039";ctx.fillRect(p.x-4.5*scale,p.y+5*scale,3.8*scale,9*scale);ctx.fillRect(p.x+.7*scale,p.y+5*scale,3.8*scale,9*scale);
     ctx.fillStyle="#1e2022";ctx.fillRect(p.x-5*scale,p.y+13*scale,4.5*scale,2*scale);ctx.fillRect(p.x+.5*scale,p.y+13*scale,4.5*scale,2*scale);
@@ -400,18 +386,16 @@
   function drawPlayer() {
     const p=worldToScreen(player.x,player.y);
     ctx.fillStyle="rgba(0,0,0,.28)";ctx.beginPath();ctx.ellipse(p.x,p.y+7,11,5,0,0,Math.PI*2);ctx.fill();
-    // Draw a readable human silhouette with simple clothing and facial details.
     ctx.fillStyle="#3b241d";ctx.beginPath();ctx.arc(p.x,p.y-17,8,Math.PI,Math.PI*2);ctx.fill();
     ctx.fillStyle="#8f5a3c";ctx.beginPath();ctx.arc(p.x,p.y-14,6.5,0,Math.PI*2);ctx.fill();
     ctx.fillStyle="#3b241d";ctx.beginPath();ctx.arc(p.x,p.y-18,6.8,Math.PI*1.08,Math.PI*1.92);ctx.fill();
-    ctx.fillStyle="#2a1e1a";ctx.beginPath();ctx.arc(p.x-2.4,p.y-14.5,0.8,0,Math.PI*2);ctx.arc(p.x+2.4,p.y-14.5,0.8,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle="#5c3029";ctx.lineWidth=1;ctx.beginPath();ctx.arc(p.x,p.y-12.5,2.1,0.15,Math.PI-.15);ctx.stroke();
-    ctx.fillStyle="#e0a93f";ctx.fillRect(p.x-2,p.y-8,4,3);
+    ctx.fillStyle="#2a1e1a";ctx.beginPath();ctx.arc(p.x-2.4,p.y-14.5,.8,0,Math.PI*2);ctx.arc(p.x+2.4,p.y-14.5,.8,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle="#5c3029";ctx.lineWidth=1;ctx.beginPath();ctx.arc(p.x,p.y-12.5,2.1,.15,Math.PI-.15);ctx.stroke();
+    ctx.fillStyle="#e0a93f";ctx.fillRect(p.x-8,p.y-6,16,16);
     ctx.fillStyle="#23515a";ctx.beginPath();ctx.roundRect(p.x-8,p.y-6,16,16,3);ctx.fill();
     ctx.fillStyle="#8f5a3c";ctx.fillRect(p.x-11,p.y-4,4,11);ctx.fillRect(p.x+7,p.y-4,4,11);
     ctx.fillStyle="#1e3037";ctx.fillRect(p.x-7,p.y+8,6,9);ctx.fillRect(p.x+1,p.y+8,6,9);
     ctx.fillStyle="#202326";ctx.fillRect(p.x-8,p.y+16,7,3);ctx.fillRect(p.x+1,p.y+16,7,3);
-    ctx.strokeStyle="rgba(255,255,255,.65)";ctx.lineWidth=1;ctx.beginPath();ctx.arc(p.x,p.y-2,15,0,Math.PI*2);ctx.stroke();
   }
   function drawTraffic() {
     traffic.forEach(car=>{
@@ -431,17 +415,16 @@
     });
   }
   function objectivePlace() {
-    if(state.mission==="intro") return places.find(place=>place.type==="job");
-    if(state.mission==="delivery") return places.find(place=>place.type===(state.deliveryStage===1?"shop":"bus"));
-    if(state.mission==="clinic") return places.find(place=>place.type==="clinic");
+    if(state.mission=== "intro") return places.find(place=>place.type=== "job");
+    if(state.mission=== "delivery") return places.find(place=>place.type=== (state.deliveryStage===1?"shop":"bus"));
+    if(state.mission=== "clinic") return places.find(place=>place.type=== "clinic");
     return null;
   }
   function drawObjectiveMarker() {
     const target=objectivePlace();
-    if(!target) return;
-    const p=worldToScreen(target.x,target.y), pulse=1+Math.sin(performance.now()/260)*.12;
-    ctx.save();
-    ctx.strokeStyle="#f5c762";ctx.lineWidth=2;ctx.globalAlpha=.88;
+    if(!target)return;
+    const p=worldToScreen(target.x,target.y),pulse=1+Math.sin(performance.now()/260)*.12;
+    ctx.save();ctx.strokeStyle="#f5c762";ctx.lineWidth=2;ctx.globalAlpha=.88;
     ctx.beginPath();ctx.arc(p.x,p.y-18,20*pulse,0,Math.PI*2);ctx.stroke();
     ctx.fillStyle="#f5c762";ctx.beginPath();ctx.moveTo(p.x,p.y-48);ctx.lineTo(p.x-7,p.y-36);ctx.lineTo(p.x+7,p.y-36);ctx.closePath();ctx.fill();
     ctx.fillStyle="#fff2bd";ctx.font="900 8px system-ui";ctx.textAlign="center";ctx.fillText("NEXT",p.x,p.y-53);
@@ -449,20 +432,17 @@
   }
   function drawWorld() {
     drawGround();
-    // Objects sorted by approximate depth to create a layered isometric scene.
-    const items = [...places.map(b=>({y:b.y+b.h/2,fn:()=>drawBuilding(b})),
+    const items=[...places.map(b=>({y:b.y+b.h/2,fn:()=>drawBuilding(b)})),
       ...trees.map(t=>({y:t.y,fn:()=>drawTree(t)})),
       {y:player.y,fn:drawPlayer}].sort((a,b)=>a.y-b.y);
     items.forEach(i=>i.fn());
-    drawTraffic();
-    drawPedestrians();
-    drawObjectiveMarker();
+    drawTraffic();drawPedestrians();drawObjectiveMarker();
   }
   function nearestPlace() {
-    let best=null, dist=Infinity;
+    let best=null,dist=Infinity;
     for(const p of places) {
       const d=Math.hypot(player.x-p.x,player.y-p.y);
-      if(d<Math.max(p.w,p.h)*.75+42 && d<dist){best=p;dist=d;}
+      if(d<Math.max(p.w,p.h)*.75+42&&d<dist){best=p;dist=d;}
     }
     return best;
   }
@@ -471,16 +451,16 @@
     $("energy").textContent=Math.round(state.energy)+"%";
     nearby=nearestPlace();
     $("action-button").disabled=!nearby;
-    $("action-button").textContent=nearby ? actionLabel(nearby) : "LOOK AROUND";
+    $("action-button").textContent=nearby?actionLabel(nearby):"LOOK AROUND";
     const district=districtFor(player.x,player.y);
     $("location").textContent=`${district.name} · ${district.subtitle}`;
-    if(state.mission==="intro"){
+    if(state.mission=== "intro") {
       $("mission-title").textContent=`Level ${state.level}: Get familiar with your neighbourhood`;
       $("mission-text").textContent="Find Mama Titi's Store or the Ikeja Job Centre to start earning.";
-    } else if(state.mission==="delivery"){
+    } else if(state.mission=== "delivery") {
       $("mission-title").textContent=`Level ${state.level}: ${state.deliveryStage===1?"Pick up the customer parcel":"Deliver the parcel"}`;
       $("mission-text").textContent=state.deliveryStage===1?"Visit Mama Titi's Store to collect the parcel.":"Take the parcel to Allen Bus Stop to complete the job.";
-    } else if(state.mission==="clinic"){
+    } else if(state.mission=== "clinic") {
       $("mission-title").textContent=`Level ${state.level}: Check in at the clinic`;
       $("mission-text").textContent="Visit the Community Clinic and complete a check-up to unlock free play.";
     } else {
@@ -489,14 +469,14 @@
     }
   }
   function actionLabel(p) {
-    if(p.type==="home") return "ENTER APARTMENT";
-    if(p.type==="shop") return state.mission==="delivery"&&state.deliveryStage===1?"COLLECT PARCEL":"VISIT STORE";
-    if(p.type==="job") return "FIND WORK";
-    if(p.type==="bus") return state.mission==="delivery"&&state.deliveryStage===2?"DELIVER PARCEL":"BUS STOP";
-    if(p.type==="clinic") return "VISIT CLINIC";
-    if(p.type==="market") return "VISIT MARKET";
-    if(p.type==="club") return "ENTER CLUB";
-    if(p.type==="office") return "ENTER OFFICE";
+    if(p.type=== "home")return "ENTER APARTMENT";
+    if(p.type=== "shop")return state.mission=== "delivery"&&state.deliveryStage===1?"COLLECT PARCEL":"VISIT STORE";
+    if(p.type=== "job")return "FIND WORK";
+    if(p.type=== "bus")return state.mission=== "delivery"&&state.deliveryStage===2?"DELIVER PARCEL":"BUS STOP";
+    if(p.type=== "clinic")return "VISIT CLINIC";
+    if(p.type=== "market")return "VISIT MARKET";
+    if(p.type=== "club")return "ENTER CLUB";
+    if(p.type=== "office")return "ENTER OFFICE";
     return "INTERACT";
   }
   function showToast(message) {
@@ -505,8 +485,7 @@
   }
   function updateSaveStatus() {
     const status=$("save-status");
-    if(!status||!state.lastSave) return;
-    status.textContent=`Saved ${new Date(state.lastSave).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}`;
+    if(status&&state.lastSave)status.textContent=`Saved ${new Date(state.lastSave).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}`;
   }
   function openModal(title,body,actions=[]) {
     modalOpen=true;$("modal-title").textContent=title;$("modal-body").innerHTML=body;
@@ -516,69 +495,49 @@
   }
   function closeModal(){modalOpen=false;$("modal").classList.add("hidden");}
   function visitMarket(market) {
-    const goods=market.goods.map((good,index)=>{
-      const owned=state.inventory[good.name]||0;
-      return `<div class="market-good"><div><b>${good.name}</b><small>Owned: ${owned}</small></div><strong>₦${good.price.toLocaleString("en-NG")}</strong></div>`;
-    }).join("");
-    const actions=market.goods.map(good=>({label:`Buy ${good.name}`,run:()=>{
-      if(state.cash<good.price){showToast("You don't have enough cash for that item.");return;}
-      state.cash-=good.price;state.inventory[good.name]=(state.inventory[good.name]||0)+1;
-      closeModal();showToast(`${good.name} added to your inventory.`);updateUI();saveGame();
-    }}));
+    const goods=market.goods.map(good=>{const owned=state.inventory[good.name]||0;return `<div class="market-good"><div><b>${good.name}</b><small>Owned: ${owned}</small></div><strong>₦${good.price.toLocaleString("en-NG")}</strong></div>`;}).join("");
+    const actions=market.goods.map(good=>({label:`Buy ${good.name}`,run:()=>{if(state.cash<good.price){showToast("You don't have enough cash for that item.");return;}state.cash-=good.price;state.inventory[good.name]=(state.inventory[good.name]||0)+1;closeModal();showToast(`${good.name} added to your inventory.`);updateUI();saveGame();}}));
     actions.push({label:"Leave market",secondary:true,run:closeModal});
-    openModal(market.name,`<p>${market.id==="balogun-market"?"Lagos Island's famous fashion and textile market.":market.id==="mile12-market"?"A lively food market bringing fresh produce into the city.":"Lagos' busy technology and electronics trading district."}</p><div class="market-list">${goods}</div><p class="market-note">Your purchases are saved locally and stay with you as you explore Lagos.</p>`,actions);
+    openModal(market.name,`<p>Lagos market goods</p><div class="market-list">${goods}</div>`,actions);
   }
   $("close-modal").onclick=closeModal;
   function interact(p) {
-    if(p.type==="home") {
-      toggleMusic(true);
-      openModal("Inside your apartment",`<div class="living-room" role="img" aria-label="A furnished Lagos apartment with a sofa, television, coffee table, rug, bed and kitchenette"><div class="room-window"><span></span><span></span></div><div class="room-wall"></div><div class="room-frame">LL</div><div class="room-bed"><i></i></div><div class="room-sofa"><i></i><i></i></div><div class="room-tv"><b>LL</b></div><div class="room-table"></div><div class="room-rug"></div><div class="room-kitchen"><i></i><i></i><i></i></div><div class="room-plant"><i></i></div></div><p>This is your furnished apartment in Ikeja: a sofa for relaxing, a television, a coffee table, a bed, a kitchenette and a little greenery.</p><p><b>Current balance:</b> ₦${state.cash.toLocaleString("en-NG")}<br><b>Rent status:</b> Paid for this game chapter</p>`,[
-        {label:"Rest (+ energy)",run:()=>{state.energy=100;closeModal();showToast("You rested. Energy restored to 100%.");updateUI();saveGame();}},
+    if(p.type=== "home") {
+      openModal("Inside your apartment","<p>This is your furnished apartment in Ikeja.</p>",[ 
+        {label:"Rest (+ energy)",run:()=>{state.energy=100;player.energy=100;closeModal();showToast("You rested. Energy restored to 100%.");updateUI();saveGame();}},
         {label:"Step outside",secondary:true,run:closeModal}
       ]);
-    } else if(p.type==="job") {
-      if(state.mission==="delivery") {
-        openModal("Ikeja Job Centre","<p>You already have an active delivery job. Complete it before taking another one.</p>",[{label:"Okay",run:closeModal}]);return;
-      }
-      openModal("Work available",`<p><b>Same-day parcel delivery</b></p><p>Pick up a parcel from Mama Titi's Store and deliver it to Allen Bus Stop.</p><p><b>Payment:</b> ₦15,000<br><b>Requirement:</b> Complete both stops.</p>`,[
-        {label:"Accept job",run:()=>{state.mission="delivery";state.level=2;state.deliveryStage=1;closeModal();showToast("Level 2 unlocked. Go to Mama Titi's Store.");updateUI();saveGame();}},
-        {label:"Not now",secondary:true,run:closeModal}
-      ]);
-    } else if(p.type==="shop") {
-      if(state.mission==="delivery"&&state.deliveryStage===1) {
-        openModal("Mama Titi's Store","<p>Mama Titi hands you a sealed parcel. Keep it safe and take it to Allen Bus Stop.</p><p><b>Next stop:</b> Allen Bus Stop</p>",[{label:"Collect parcel",run:()=>{state.deliveryStage=2;closeModal();showToast("Parcel collected. Deliver it to Allen Bus Stop.");updateUI();saveGame();}}]);
-      } else {
-        openModal("Mama Titi's Store","<p>A small neighbourhood shop selling groceries, drinks and everyday essentials.</p><p>Mama Titi: “My customer, how far? You dey find anything?”</p>",[{label:"Leave store",run:closeModal}]);
-      }
-    } else if(p.type==="bus") {
-      if(state.mission==="delivery"&&state.deliveryStage===2) {
-        openModal("Delivery completed",`<p>You delivered the parcel safely. The customer is happy and the job centre has paid you.</p><p class="reward">+₦15,000</p>`,[{label:"Collect payment",run:()=>{state.cash+=15000;state.jobCount++;state.mission="clinic";state.level=3;state.deliveryStage=0;closeModal();showToast("Level 3 unlocked. Visit the Community Clinic.");updateUI();saveGame();}}]);
+    } else if(p.type=== "job") {
+      if(state.mission=== "delivery") {openModal("Ikeja Job Centre","<p>You already have an active delivery job.</p>",[{label:"Okay",run:closeModal}]);return;}
+      openModal("Work available","<p><b>Same-day parcel delivery</b></p><p>Pick up a parcel from Mama Titi's Store and deliver it to Allen Bus Stop.</p><p><b>Payment:</b> ₦15,000</p",[{label:"Accept job",run:()=>{state.mission="delivery";state.level=2;state.deliveryStage=1;closeModal();showToast("Level 2 unlocked. Go to Mama Titi's Store.");updateUI();saveGame();}},{label:"Not now",secondary:true,run:closeModal}]);
+    } else if(p.type=== "shop") {
+      if(state.mission=== "delivery"&&state.deliveryStage===1) {
+        openModal("Mama Titi's Store","<p>Mama Titi hands you a sealed parcel. Take it to Allen Bus Stop.</p>",[{label:"Collect parcel",run:()=>{state.deliveryStage=2;closeModal();showToast("Parcel collected. Deliver it to Allen Bus Stop.");updateUI();saveGame();}}]);
+      } else openModal("Mama Titi's Store","<p>A small neighbourhood shop selling groceries and essentials.</p>",[{label:"Leave store",run:closeModal}]);
+    } else if(p.type=== "bus") {
+      if(state.mission=== "delivery"&&state.deliveryStage===2) {
+        openModal("Delivery completed","<p>You delivered the parcel safely.</p><p class=\"reward\">+₦15,000</p>",[{label:"Collect payment",run:()=>{state.cash+=15000;state.jobCount++;state.mission="clinic";state.level=3;state.deliveryStage=0;closeModal();showToast("Level 3 unlocked. Visit the Community Clinic.");updateUI();saveGame();}}]);
       } else {
         const routes=transportRoutes.map(route=>`<div class="route-row"><b>${route.name}</b><span>₦${route.fare.toLocaleString("en-NG")}</span><small>${route.destination}</small></div>`).join("");
-        const actions=transportRoutes.map(route=>({label:`Take ${route.destination}`,run:()=>{
-          if(state.cash<route.fare){showToast("You don't have enough cash for this fare.");return;}
-          state.cash-=route.fare;player.x=route.x;player.y=route.y;state.energy=Math.max(0,state.energy-3);player.energy=state.energy;
-          closeModal();showToast(`Arrived at ${route.destination}.`);updateUI();saveGame();
-        }}));
+        const actions=transportRoutes.map(route=>({label:`Take ${route.destination}`,run:()=>{if(state.cash<route.fare){showToast("You don't have enough cash for this fare.");return;}state.cash-=route.fare;player.x=route.x;player.y=route.y;state.energy=Math.max(0,state.energy-3);player.energy=state.energy;closeModal();showToast(`Arrived at ${route.destination}.`);updateUI();saveGame();}}));
         actions.push({label:"Leave",secondary:true,run:closeModal});
-        openModal("Allen Bus Stop",`<p>Choose a danfo route from this busy Ikeja stop. Fares are paid from your cash.</p><div class="route-list">${routes}</div>`,actions);
+        openModal("Allen Bus Stop",`<p>Choose a road route.</p><div class="route-list">${routes}</div>`,actions);
       }
-    } else if(p.type==="clinic") {
-      const clinicMission=state.mission==="clinic";
-      openModal("Community Clinic",`<p>The nurse can help you recover your energy.</p><p><b>Basic check-up:</b> ₦2,000</p>${clinicMission?"<p><b>Level objective:</b> Complete this check-up to unlock free play.</p>":""}`,[
-        {label:"Pay ₦2,000",run:()=>{if(state.cash<2000){showToast("You don't have enough cash.");return;}state.cash-=2000;state.energy=100;if(clinicMission){state.mission="free";state.level=4;}closeModal();showToast(clinicMission?"Level 4 unlocked. Ikeja is yours to explore.":"You feel better. Energy restored.");updateUI();saveGame();}},
+    } else if(p.type=== "clinic") {
+      const clinicMission=state.mission=== "clinic";
+      openModal("Community Clinic",`<p><b>Basic check-up:</b> ₦2,000</p>${clinicMission?"<p><b>Level objective:</b> Complete this check-up.</p>":""}`,[ 
+        {label:"Pay ₦2,000",run:()=>{if(state.cash<2000){showToast("You don't have enough cash.");return;}state.cash-=2000;state.energy=100;player.energy=100;if(clinicMission){state.mission="free";state.level=4;}closeModal();showToast(clinicMission?"Level 4 unlocked. Ikeja is yours to explore.":"You feel better. Energy restored.");updateUI();saveGame();}},
         {label:"Leave",secondary:true,run:closeModal}
       ]);
-    } else if(p.type==="market") {
-      visitMarket(p);
-    } else if(p.type==="club") {
+    } else if(p.type=== "market") visitMarket(p);
+    else if(p.type=== "club") {
       const clubEnergy=Math.min(100,state.energy+18);
-      openModal(p.name,`<p>Enjoy music, food and Lagos nightlife at this ${p.area} hotspot.</p><p><b>Entry:</b> ₦${p.entry.toLocaleString("en-NG")}<br><b>Energy after a night out:</b> ${Math.round(clubEnergy)}%</p>`,[
+      openModal(p.name,`<p>Enjoy Lagos nightlife at this ${p.area} hotspot.</p><p><b>Entry:</b> ₦${p.entry.toLocaleString("en-NG")}</p>`,[ 
         {label:`Pay ₦${p.entry.toLocaleString("en-NG")}`,run:()=>{if(state.cash<p.entry){showToast("You don't have enough cash for entry.");return;}state.cash-=p.entry;state.energy=clubEnergy;player.energy=state.energy;closeModal();showToast(`Good vibes at ${p.name}.`);updateUI();saveGame();}},
         {label:"Leave",secondary:true,run:closeModal}
       ]);
-    } else if(p.type==="office") {
-      openModal(p.name,`<p>This is one of Lagos' active business landmarks. Offices here connect residents to jobs, trade and the city's growing professional economy.</p><p><b>Area:</b> ${districtFor(p.x,p.y).name}</p>`,[
+    } else if(p.type=== "office") {
+      openModal(p.name,"<p>This is one of Lagos' active business landmarks.</p>",[ 
         {label:"Check opportunities",run:()=>{closeModal();showToast("No new office jobs yet. Keep exploring Lagos.");}},
         {label:"Leave",secondary:true,run:closeModal}
       ]);
@@ -586,11 +545,10 @@
   }
   $("action-button").onclick=()=>{if(nearby)interact(nearby);};
   $("music-button").onclick=()=>toggleMusic();
-
   function saveGame(notify=true) {
     state.lastSave=Date.now();
     const payload={...state,player:{x:player.x,y:player.y},savedAt:Date.now()};
-    try{
+    try {
       localStorage.setItem(SAVE_KEY,JSON.stringify(payload));
       apiRequest("/save",{method:"PUT",body:JSON.stringify({state:payload})}).catch(()=>{});
       updateSaveStatus();if(notify)showToast("Game saved on this device.");
@@ -600,134 +558,47 @@
     try {
       const raw=localStorage.getItem(SAVE_KEY);if(!raw)return;
       const s=JSON.parse(raw);Object.assign(state,s);
-      if(!state.inventory||typeof state.inventory!=="object")state.inventory={};
-      if(!Number.isFinite(state.level))state.level=state.mission==="delivery"?2:state.mission==="clinic"?3:1;
-      if(s.player){player.x=s.player.x;player.y=s.player.y;}
-      state.lastSave=s.savedAt||0;updateSaveStatus();
-      player.energy=state.energy;
-      apiRequest("/save").then(result=>{
-        if(!result.save||!result.save.state)return;
-        const cloud=result.save.state;Object.assign(state,cloud);
-        if(cloud.player){player.x=cloud.player.x;player.y=cloud.player.y;}
-        state.lastSave=result.save.savedAt||state.lastSave;player.energy=state.energy;updateSaveStatus();updateUI();
-      }).catch(()=>{});
+      if(!state.inventory||typeof state.inventory!== "object")state.inventory={};
+      if(!Number.isFinite(state.level))state.level=state.mission=== "delivery"?2:state.mission=== "clinic"?3:1;
+      if(s.player){player.x=s.player.x;player.y=s.player.y;}state.lastSave=s.savedAt||0;player.energy=state.energy;
+      updateSaveStatus();
+      apiRequest("/save").then(result=>{if(result.save&&result.save.state){const cloud=result.save.state;Object.assign(state,cloud);if(cloud.player){player.x=cloud.player.x;player.y=cloud.player.y;}state.lastSave=result.save.savedAt||state.lastSave;player.energy=state.energy;updateSaveStatus();updateUI();}}).catch(()=>{});
     }catch(e){console.warn("Save could not be loaded",e);}
   }
-  function resetGame() {
-    if(!confirm("Start a new life? Your saved progress on this device will be replaced."))return;
-    localStorage.removeItem(SAVE_KEY);location.reload();
-  }
-  function signOut() {
-    $("menu-panel").classList.add("hidden");
-    closeModal();
-    showAuthMode("login");
-    registrationScreen.classList.remove("hidden");
-    $("login-email").value="";
-    $("login-password").value="";
-  }
+  function resetGame() {if(confirm("Start a new life? Your saved progress on this device will be replaced.")){localStorage.removeItem(SAVE_KEY);location.reload();}}
+  function signOut(){ $("menu-panel").classList.add("hidden");closeModal();showAuthMode("login");registrationScreen.classList.remove("hidden");$("login-email").value="";$("login-password").value=""; }
   $("menu-button").onclick=()=>$("menu-panel").classList.toggle("hidden");
   $("close-menu").onclick=()=>$("menu-panel").classList.add("hidden");
   $("save-button").onclick=()=>{saveGame();$("menu-panel").classList.add("hidden");};
   $("signout-button").onclick=signOut;
   $("reset-button").onclick=resetGame;
-  $("profile-button").onclick=()=>{ $("menu-panel").classList.add("hidden");openModal("Your profile",`<p><b>Resident:</b> ${state.profileName}<br><b>Home:</b> Small apartment, Ikeja<br><b>Cash:</b> ₦${state.cash.toLocaleString("en-NG")}<br><b>Jobs completed:</b> ${state.jobCount}<br><b>Energy:</b> ${Math.round(state.energy)}%</p>`,[{label:"Close",run:closeModal}]);};
-  $("help-button").onclick=()=>{ $("menu-panel").classList.add("hidden");openModal("How to play","<p><b>Move:</b> Drag the joystick, or use WASD / arrow keys on desktop.</p><p><b>Navigate:</b> Follow the pulsing NEXT marker to your current objective.</p><p><b>Interact:</b> Walk close to a building and tap the gold action button.</p><p><b>Earn:</b> Visit Ikeja Job Centre, accept the delivery job, collect the parcel at Mama Titi's Store and deliver it to Allen Bus Stop.</p><p><b>Rest:</b> Return to your apartment to restore energy. Your progress saves automatically every 30 seconds.</p>",[{label:"Got it",run:closeModal}]);};
+  $("profile-button").onclick=()=>{$("menu-panel").classList.add("hidden");openModal("Your profile",`<p><b>Resident:</b> ${state.profileName}<br><b>Home:</b> Small apartment, Ikeja<br><b>Cash:</b> ₦${state.cash.toLocaleString("en-NG")}<br><b>Jobs completed:</b> ${state.jobCount}<br><b>Energy:</b> ${Math.round(state.energy)}%</p>`,[{label:"Close",run:closeModal}]);};
+  $("help-button").onclick=()=>{$("menu-panel").classList.add("hidden");openModal("How to play","<p><b>Move:</b> Drag the joystick or use WASD/arrow keys.</p><p><b>Interact:</b> Walk close to a building and tap the gold action button.</p><p><b>Earn:</b> Complete the parcel delivery at the Job Centre.</p><p><b>Rest:</b> Return to your apartment to restore energy.</p>",[ {label:"Got it",run:closeModal}]);};
 
   const stick=$("joystick"),knob=$("joystick-knob");
-  const keyDirections = {
-    ArrowUp:[0,-1], w:[0,-1],
-    ArrowDown:[0,1], s:[0,1],
-    ArrowLeft:[-1,0], a:[-1,0],
-    ArrowRight:[1,0], d:[1,0]
-  };
-  window.addEventListener("keydown",event=>{
-    const key=event.key.length===1?event.key.toLowerCase():event.key;
-    if(keyDirections[key]){keys.add(key);event.preventDefault();}
-    if(event.key==="Escape") {
-      if(modalOpen) closeModal();
-      else if(!$('menu-panel').classList.contains('hidden')) $('menu-panel').classList.add('hidden');
-    }
-  });
-  window.addEventListener("keyup",event=>{
-    const key=event.key.length===1?event.key.toLowerCase():event.key;
-    keys.delete(key);
-  });
-  function setStick(e) {
-    const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
-    let dx=e.clientX-cx,dy=e.clientY-cy,mag=Math.hypot(dx,dy),max=34;
-    if(mag>max){dx=dx/mag*max;dy=dy/mag*max;}
-    joystick.x=dx/max;joystick.y=dy/max;
-    knob.style.transform=`translate(${dx}px,${dy}px)`;
-  }
-  function endStick() {joystick.x=0;joystick.y=0;joystick.active=false;joystick.pointer=null;knob.style.transform="translate(0,0)";}
+  const keyDirections={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};
+  window.addEventListener("keydown",event=>{const key=event.key.length===1?event.key.toLowerCase():event.key;if(keyDirections[key]){keys.add(key);event.preventDefault();}if(event.key=== "Escape"){if(modalOpen)closeModal();else $("menu-panel").classList.add("hidden");}});
+  window.addEventListener("keyup",event=>{const key=event.key.length===1?event.key.toLowerCase():event.key;keys.delete(key);});
+  function setStick(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,mag=Math.hypot(dx,dy),max=34;if(mag>max){dx=dx/mag*max;dy=dy/mag*max;}joystick.x=dx/max;joystick.y=dy/max;knob.style.transform=`translate(${dx}px,${dy}px)`;}
+  function endStick(){joystick.x=0;joystick.y=0;joystick.active=false;joystick.pointer=null;knob.style.transform="translate(0,0)";}
   stick.addEventListener("pointerdown",e=>{e.preventDefault();joystick.active=true;joystick.pointer=e.pointerId;stick.setPointerCapture(e.pointerId);setStick(e);});
   stick.addEventListener("pointermove",e=>{if(joystick.active&&e.pointerId===joystick.pointer)setStick(e);});
   stick.addEventListener("pointerup",endStick);stick.addEventListener("pointercancel",endStick);
-
-  function districtFor(x,y) {
-    let nearest=districts[0],distance=Infinity;
-    districts.forEach(d=>{const next=Math.hypot(x-d.x,y-d.y);if(next<distance){nearest=d;distance=next;}});
-    return nearest;
-  }
-
-  function update(dt) {
-    if(!modalOpen&&!$("menu-panel").classList.contains("hidden"))return;
-    if(!modalOpen) {
-      let keyboardX=0,keyboardY=0;
-      keys.forEach(key=>{keyboardX+=keyDirections[key][0];keyboardY+=keyDirections[key][1];});
-      const keyboardLength=Math.hypot(keyboardX,keyboardY);
-      const inputX=joystick.active?joystick.x:keyboardX;
-      const inputY=joystick.active?joystick.y:keyboardY;
-      const len=Math.hypot(inputX,inputY);
-      if(len>.08) {
-        const nx=inputX/Math.max(1,len),ny=inputY/Math.max(1,len);
-        const speed=player.speed*(state.energy<15?.65:1);
-        player.x+=nx*speed*dt;player.y+=ny*speed*dt;
-        player.x=Math.max(45,Math.min(WORLD.w-45,player.x));player.y=Math.max(45,Math.min(WORLD.h-45,player.y));
-        player.direction=Math.atan2(ny,nx);
-        state.energy=Math.max(0,state.energy-dt*.22);player.energy=state.energy;
-      }
-    }
-    traffic.forEach(car=>{
-      if(car.axis==="x") {
-        car.x+=car.speed*car.dir*dt;
-        if(car.dir>0&&car.x>car.max+60) car.x=car.min-60;
-        if(car.dir<0&&car.x<car.min-60) car.x=car.max+60;
-      } else {
-        car.y+=car.speed*car.dir*dt;
-        if(car.dir>0&&car.y>car.max+60) car.y=car.min-60;
-        if(car.dir<0&&car.y<car.min-60) car.y=car.max+60;
-      }
-    });
+  function districtFor(x,y){let nearest=districts[0],distance=Infinity;districts.forEach(d=>{const next=Math.hypot(x-d.x,y-d.y);if(next<distance){nearest=d;distance=next;}});return nearest;}
+  function update(dt){
+    if(modalOpen||!$("menu-panel").classList.contains("hidden"))return;
+    let keyboardX=0,keyboardY=0;
+    keys.forEach(key=>{keyboardX+=keyDirections[key][0];keyboardY+=keyDirections[key][1];});
+    const inputX=joystick.active?joystick.x:keyboardX,inputY=joystick.active?joystick.y:keyboardY,len=Math.hypot(inputX,inputY);
+    if(len>.08){const nx=inputX/Math.max(1,len),ny=inputY/Math.max(1,len),speed=player.speed*(state.energy<15?.65:1);player.x+=nx*speed*dt;player.y+=ny*speed*dt;player.x=Math.max(45,Math.min(WORLD.w-45,player.x));player.y=Math.max(45,Math.min(WORLD.h-45,player.y));player.direction=Math.atan2(ny,nx);state.energy=Math.max(0,state.energy-dt*.22);player.energy=state.energy;}
+    traffic.forEach(car=>{if(car.axis=== "x"){car.x+=car.speed*car.dir*dt;if(car.dir>0&&car.x>car.max+60)car.x=car.min-60;if(car.dir<0&&car.x<car.min-60)car.x=car.max+60;}else{car.y+=car.speed*car.dir*dt;if(car.dir>0&&car.y>car.max+60)car.y=car.min-60;if(car.dir<0&&car.y<car.min-60)car.y=car.max+60;}});
     const pedestrianTime=performance.now();
-    pedestrians.forEach(person=>{
-      if(!person.meetingUntil||person.meetingUntil<=pedestrianTime) {
-        person.x+=Math.cos(person.phase+pedestrianTime/1800)*person.speed*person.dir*dt;
-        person.y+=Math.sin(person.phase+pedestrianTime/1800)*person.speed*.35*dt;
-      }
-      person.x=Math.max(80,Math.min(WORLD.w-80,person.x));
-      person.y=Math.max(80,Math.min(WORLD.h-80,person.y));
-    });
-    for(let first=0;first<pedestrians.length;first++) for(let second=first+1;second<pedestrians.length;second++) {
-      const a=pedestrians[first],b=pedestrians[second];
-      if(Math.hypot(a.x-b.x,a.y-b.y)<34&&(!a.meetingUntil||a.meetingUntil<=pedestrianTime)&&(!b.meetingUntil||b.meetingUntil<=pedestrianTime)) {
-        const until=pedestrianTime+1800;
-        a.meetingUntil=until;b.meetingUntil=until;
-        a.meetingText="How far?";b.meetingText="I dey fine!";
-      }
-    }
-    if(Date.now()-state.lastSave>30000) saveGame(false);
-    camera.x+=(player.x-camera.x)*Math.min(1,dt*5);
-    camera.y+=(player.y-camera.y)*Math.min(1,dt*5);
+    pedestrians.forEach(person=>{if(!person.meetingUntil||person.meetingUntil<=pedestrianTime){person.x+=Math.cos(person.phase+pedestrianTime/1800)*person.speed*person.dir*dt;person.y+=Math.sin(person.phase+pedestrianTime/1800)*person.speed*.35*dt;}person.x=Math.max(80,Math.min(WORLD.w-80,person.x));person.y=Math.max(80,Math.min(WORLD.h-80,person.y));});
+    for(let first=0;first<pedestrians.length;first++)for(let second=first+1;second<pedestrians.length;second++){const a=pedestrians[first],b=pedestrians[second];if(Math.hypot(a.x-b.x,a.y-b.y)<34&&(!a.meetingUntil||a.meetingUntil<=pedestrianTime)&&(!b.meetingUntil||b.meetingUntil<=pedestrianTime)){const until=pedestrianTime+1800;a.meetingUntil=until;b.meetingUntil=until;a.meetingText="How far?";b.meetingText="I dey fine!";}}
+    if(Date.now()-state.lastSave>30000)saveGame(false);
+    camera.x+=(player.x-camera.x)*Math.min(1,dt*5);camera.y+=(player.y-camera.y)*Math.min(1,dt*5);
   }
-  function loop(ts) {
-    const dt=Math.min((ts-lastTime)/1000||0,0.04);lastTime=ts;
-    update(dt);
-    ctx.clearRect(0,0,width,height);
-    drawWorld();
-    updateUI();
-    requestAnimationFrame(loop);
-  }
+  function loop(ts){const dt=Math.min((ts-lastTime)/1000||0,.04);lastTime=ts;update(dt);ctx.clearRect(0,0,width,height);drawWorld();updateUI();requestAnimationFrame(loop);}
   loadGame();loadRegistration();updateUI();requestAnimationFrame(loop);
   window.addEventListener("beforeunload",()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify({...state,player:{x:player.x,y:player.y}}));}catch(e){}});
 })();

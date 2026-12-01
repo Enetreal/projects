@@ -30,6 +30,16 @@ The dependency-free Node server in `server.js` provides:
 - `PUT /api/save` — stores the authenticated player's game state.
 
 Run `npm run check` to validate both the game and backend scripts.
+
+Deploy to Cloudflare Pages
+The Pages build publishes only `index.html`, `game.js` and `style.css`. The Node API and local JSON data files are not included in the public site.
+
+1. Install the project dependencies if needed, then authenticate Wrangler with `npx wrangler login`.
+2. Run `npm run deploy` from this folder. Wrangler creates the Pages project on the first deploy and prints its public URL.
+
+Alternatively, run `npm run build` and upload the generated `dist/` folder as a Pages Direct Upload in the Cloudflare dashboard. No build command is needed in the dashboard when uploading the folder directly.
+
+On Cloudflare Pages the game remains a local single-player preview: profiles and progress are stored in the player's browser. The Node API's account registration and cloud-save endpoints require a separate server or a Cloudflare Workers/D1 implementation and are not deployed by this static setup.
 Controls
 Drag the circular joystick at the bottom-left to walk, or use WASD/arrow keys on desktop.
 Walk close to a building and tap the gold action button.
