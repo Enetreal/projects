@@ -63,6 +63,7 @@
       <div class="stats">
         <div class="stat"><small>CASH</small><strong id="cash">₦100,000</strong></div>
         <div class="stat"><small>ENERGY</small><strong id="energy">100%</strong></div>
+        <button id="chat-button" class="icon-button" aria-label="Open live chat" aria-expanded="false">💬</button>
         <button id="music-button" class="icon-button" aria-label="Turn music on" aria-pressed="false">♫</button>
         <button id="menu-button" class="icon-button" aria-label="Open menu">☰</button>
       </div>
@@ -105,6 +106,15 @@
       <button class="menu-item danger" id="reset-button">Start a new life <span>↻</span></button>
       <p class="save-status" id="save-status" aria-live="polite">Progress saved locally</p>
       <p class="menu-foot">Version 0.2.0 · Single-player preview</p>
+    </section>
+
+    <section class="chat-panel hidden" id="chat-panel" aria-label="Live Lagos chat">
+      <div class="chat-head"><div><strong>LIVE CHAT</strong><small id="chat-status">Residents online</small></div><button id="close-chat" aria-label="Close chat">×</button></div>
+      <div class="chat-messages" id="chat-messages" aria-live="polite"></div>
+      <form class="chat-form" id="chat-form">
+        <input id="chat-input" type="text" maxlength="500" autocomplete="off" placeholder="Message Lagos residents…" />
+        <button type="submit" aria-label="Send message">SEND</button>
+      </form>
     </section>
   </main>
   <script src="game.js"></script>

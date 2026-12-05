@@ -143,7 +143,7 @@
     try {
       const salt=makeSalt(),passwordHash=await hashPassword(password,salt);
       localStorage.setItem(AUTH_KEY,JSON.stringify({name,email:email.toLowerCase(),passwordHash,salt,ageVerified:true,ageVerifiedAt:Date.now()}));
-      apiRequest("/register",{method:"POST",body:JSON.stringify({name,email:email.toLowerCase(),passwordHash,salt,ageVerified:true})}).catch(()=>{});
+      apiRequest("/register",{method:"POST",body:JSON.stringify({name,email:email.toLowerCase(),passwordHash,salt,ageVerified:true})}).then(()=>apiRequest("/login",{method:"POST",body:JSON.stringify({email:email.toLowerCase(),passwordHash})})).then(data=>localStorage.setItem(API_TOKEN_KEY,data.token)).catch(()=>{});
       registrationScreen.classList.add("hidden");
       saveGame();
     } catch(e) {
@@ -178,6 +178,147 @@
     } catch(e) {
       resetError.textContent="We could not find an account with that email on this device.";
     }
+  });
+
+  const places = [
+    { id:"apartment", name:"YOUR APARTMENT", x:1040, y:560, w:150, h:104, color:"#c77d4a", roof:"#e7a66e", type:"home", label:"HOME" },
+    { id:"shop", name:"MAMA TITI'S STORE", x:1200, y:520, w:145, h:94, color:"#c69a48", roof:"#edc76e", type:"shop", label:"STORE" },
+    { id:"job", name:"IKEJA JOB CENTRE", x:580, y:520, w:160, h:100, color:"#577f78", roof:"#85aaa0", type:"job", label:"JOBS" },
+    { id:"busstop", name:"ALLEN BUS STOP", x:1230, y:820, w:150, h:72, color:"#8a7655", roof:"#b6a17b", type:"bus", label:"BUS STOP" },
+    { id:"clinic", name:"COMMUNITY CLINIC", x:450, y:900, w:145, h:92, color:"#7796a2", roof:"#b4d0d7", type:"clinic", label:"CLINIC" }
+  ];
+  const transportRoutes = [
+    {name:"Ikeja to Yaba", fare:500, destination:"Yaba Tech Hub", x:250, y:900},
+    {name:"Ikeja to Lagos Island", fare:700, destination:"Marina Towers", x:520, y:260},
+    {name:"Ikeja to Lekki", fare:1000, destination:"Lekki Startup Campus", x:1620, y:560},
+    {name:"Ikeja to Ajah", fare:1200, destination:"Ajah Trade Centre", x:2200, y:700}
+  ];
+  const districts = [
+    {name:"APAPA", subtitle:"PORT & LOGISTICS", x:180, y:360, color:"#bd805e"},
+    {name:"LAGOS ISLAND", subtitle:"MARINA BUSINESS DISTRICT", x:520, y:250, color:"#d5a74d"},
+    {name:"VICTORIA ISLAND", subtitle:"FINANCE & COMMERCE", x:820, y:180, color:"#6f9e96"},
+    {name:"IKOYI", subtitle:"RESIDENTIAL & EMBASSIES", x:1120, y:260, color:"#809c76"},
+    {name:"YABA", subtitle:"TECH & INNOVATION", x:250, y:890, color:"#758db0"},
+    {name:"SURULERE", subtitle:"SPORTS & CULTURE", x:520, y:1120, color:"#bb806f"},
+    {name:"IKEJA", subtitle:"AIRPORT & BUSINESS HUB", x:900, y:700, color:"#d19e50"},
+    {name:"MARYLAND", subtitle:"MIXED BUSINESS DISTRICT", x:1340, y:780, color:"#7ba08c"},
+    {name:"GBAGADA", subtitle:"RESIDENTIAL & RETAIL", x:1660, y:980, color:"#a67e9b"},
+    {name:"LEKKI PHASE 1", subtitle:"STARTUPS & LIFESTYLE", x:1620, y:350, color:"#6f9aa8"},
+    {name:"AJAH", subtitle:"COASTAL GROWTH CORRIDOR", x:2070, y:570, color:"#bd9561"},
+    {name:"FESTAC", subtitle:"COMMUNITY & TRADE", x:170, y:1450, color:"#858f70"}
+  ];
+  places.push(
+    {id:"balogun-market",name:"BALOGUN MARKET",x:520,y:520,w:175,h:108,color:"#a96552",roof:"#e2a04e",type:"market",label:"MARKET",goods:[{name:"Ankara fabric",price:18000},{name:"Leather sandals",price:8500},{name:"Beaded bag",price:12000}]},
+    {id:"mile12-market",name:"MILE 12 MARKET",x:1450,y:1040,w:180,h:110,color:"#688652",roof:"#d7ad4d",type:"market",label:"MARKET",goods:[{name:"Rice bag",price:12000},{name:"Fresh tomatoes",price:4500},{name:"Plantain bunch",price:3500}]},
+    {id:"computer-village",name:"COMPUTER VILLAGE",x:1620,y:760,w:180,h:115,color:"#536f87",roof:"#88b3bd",type:"market",label:"TECH MARKET",goods:[{name:"Android phone",price:85000},{name:"Power bank",price:12000},{name:"Wireless earbuds",price:7000}]},
+    {id:"quilox",name:"QUILOX",x:1250,y:330,w:155,h:105,color:"#6a3e68",roof:"#e05b8f",type:"club",label:"QUILOX",area:"VI",entry:8000},
+    {id:"rhapsodys",name:"RHAPSODY'S",x:1080,y:430,w:160,h:108,color:"#684d36",roof:"#e0a84a",type:"club",label:"RHAPSODY'S",area:"VI",entry:5000},
+    {id:"deuces",name:"DEUCES LOUNGE",x:700,y:780,w:165,h:108,color:"#3e5d6e",roof:"#d25f58",type:"club",label:"DEUCES",area:"IKEJA",entry:4000},
+    {id:"marina-office",name:"MARINA TOWERS",x:520,y:260,w:150,h:115,color:"#607d8b",roof:"#a7c0c6",type:"office",label:"OFFICE"},
+    {id:"vi-office",name:"VI BUSINESS CENTRE",x:1030,y:260,w:160,h:120,color:"#557f78",roof:"#8bb9ad",type:"office",label:"OFFICE"},
+    {id:"alausa-office",name:"ALAUSA SECRETARIAT",x:1080,y:860,w:175,h:125,color:"#687b86",roof:"#a9b9bd",type:"office",label:"OFFICE"},
+    {id:"yaba-office",name:"YABA TECH HUB",x:250,y:900,w:150,h:105,color:"#4e7892",roof:"#8db4c4",type:"office",label:"TECH"},
+    {id:"lekki-office",name:"LEKKI STARTUP CAMPUS",x:1620,y:560,w:165,h:112,color:"#5d887b",roof:"#98c0a3",type:"office",label:"OFFICE"},
+    {id:"ajah-office",name:"AJAH TRADE CENTRE",x:2200,y:700,w:160,h:110,color:"#8b765d",roof:"#c4a278",type:"office",label:"TRADE"}
+  );
+  const trees = [];
+  for (let i=0;i<75;i++) {
+    const x = 100 + ((i*197) % 1580);
+    const y = 90 + ((i*113) % 1220);
+    if (Math.abs(x-890)>170 || Math.abs(y-710)>130) trees.push({x,y,r:10+(i%4)*2});
+  }
+  const roads = [
+    {x:0,y:650,w:1800,h:112},
+    {x:800,y:0,w:115,h:1400},
+    {x:250,y:360,w:1150,h:70},
+    {x:330,y:1040,w:1180,h:70},
+    {x:80,y:410,w:2050,h:82},
+    {x:260,y:1450,w:1850,h:78},
+    {x:1500,y:90,w:92,h:1420},
+    {x:2050,y:180,w:82,h:1250}
+  ];
+  for(let i=trees.length-1;i>=0;i--) {
+    const tree=trees[i];
+    if(roads.some(road=>tree.x>=road.x-24&&tree.x<=road.x+road.w+24&&tree.y>=road.y-24&&tree.y<=road.y+road.h+24)) trees.splice(i,1);
+  }
+  const traffic = [
+    {x:180,y:704,speed:115,dir:1,color:"#d7b13d",axis:"x",kind:"car",min:0,max:1800},
+    {x:1510,y:720,speed:92,dir:-1,color:"#c85c45",axis:"x",kind:"car",min:0,max:1800},
+    {x:850,y:180,speed:105,dir:1,color:"#e1e1d6",axis:"y",kind:"car",min:0,max:1400},
+    {x:875,y:1240,speed:78,dir:-1,color:"#4c8a91",axis:"y",min:0,max:1400},
+    {x:400,y:395,speed:68,dir:1,color:"#b86a9c",axis:"x",min:250,max:1400}
+  ];
+  const pedestrians = [
+    {x:780,y:800,color:"#b8d4c5",skin:"#8f5a3c",speed:18,dir:1,phase:0},
+    {x:1100,y:870,color:"#a76c54",skin:"#6f432f",speed:14,dir:-1,phase:1.4},
+    {x:530,y:600,color:"#e5d5a1",skin:"#a86d48",speed:21,dir:1,phase:2.6},
+    {x:1300,y:540,color:"#d98d70",skin:"#7f4e38",speed:16,dir:-1,phase:3.7}
+  ];
+
+  let camera = {x:0,y:0}, dpr=1, width=0, height=0;
+  let joystick = {x:0,y:0,active:false,pointer:null};
+  const keys = new Set();
+  let nearby = null, lastTime = 0, toastTimer = null;
+  let modalOpen = false;
+  let chatTimer=null;
+  const chatMessageIds=new Set();
+
+  function formatChatTime(timestamp) {
+    return new Date(timestamp).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+  }
+  function renderChat(messages) {
+    const box=$("chat-messages");
+    let hasNew=false;
+    messages.forEach(message=>{
+      if(chatMessageIds.has(message.id))return;
+      chatMessageIds.add(message.id);hasNew=true;
+      if(box.querySelector(".chat-empty"))box.replaceChildren();
+      const row=document.createElement("div");
+      row.className=`chat-message${message.name===state.profileName?" chat-message-own":""}`;
+      const meta=document.createElement("div");meta.className="chat-message-meta";
+      const name=document.createElement("strong");name.textContent=message.name||"Resident";
+      const time=document.createElement("span");time.textContent=formatChatTime(message.createdAt);
+      meta.append(name,time);
+      const bubble=document.createElement("div");bubble.className="chat-message-bubble";bubble.textContent=message.text;
+      row.append(meta,bubble);box.appendChild(row);
+    });
+    if(!chatMessageIds.size&&messages.length===0){const empty=document.createElement("div");empty.className="chat-empty";empty.textContent="No messages yet. Say hello to Lagos!";box.appendChild(empty);}
+    if(hasNew)box.scrollTop=box.scrollHeight;
+  }
+  async function loadChat() {
+    try {
+      const data=await apiRequest("/chat");
+      renderChat(data.messages||[]);
+      $("chat-status").textContent="Connected · Lagos residents";
+    } catch(error) {
+      $("chat-status").textContent="Login required · reconnecting";
+    }
+  }
+  function openChat() {
+    $("chat-panel").classList.remove("hidden");
+    $("chat-button").setAttribute("aria-expanded","true");
+    $("menu-panel").classList.add("hidden");
+    $("chat-input").focus();
+    loadChat();
+    if(!chatTimer)chatTimer=setInterval(loadChat,2500);
+  }
+  function closeChat() {
+    $("chat-panel").classList.add("hidden");
+    $("chat-button").setAttribute("aria-expanded","false");
+  }
+  $("chat-button").onclick=()=>$("chat-panel").classList.contains("hidden")?openChat():closeChat();
+  $("close-chat").onclick=closeChat;
+  $("chat-form").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const input=$("chat-input"),text=input.value.trim();
+    if(!text)return;
+    const submit=event.currentTarget.querySelector("button");submit.disabled=true;
+    try {
+      const data=await apiRequest("/chat",{method:"POST",body:JSON.stringify({text})});
+      input.value="";
+      renderChat([data.message]);
+    } catch(error) {showToast(error.message||"Could not send message.");}
+    finally {submit.disabled=false;input.focus();}
   });
 
   const places = [
@@ -432,8 +573,8 @@
   }
   function drawWorld() {
     drawGround();
-    const items=[...places.map(b=>({y:b.y+b.h/2,fn:()=>drawBuilding(b)})),
-      ...trees.map(t=>({y:t.y,fn:()=>drawTree(t)})),
+    const items=[...places.map(b=>({y:b.y+b.h/2,fn:()=>drawBuilding(b})),
+      ...trees.map(t=>({y:t.y,fn:()=>drawTree(t})),
       {y:player.y,fn:drawPlayer}].sort((a,b)=>a.y-b.y);
     items.forEach(i=>i.fn());
     drawTraffic();drawPedestrians();drawObjectiveMarker();

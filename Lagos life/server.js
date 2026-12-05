@@ -8,6 +8,7 @@ const ROOT = __dirname;
 const DATA_DIR = path.join(ROOT, "data");
 const ACCOUNTS_FILE = path.join(DATA_DIR, "accounts.json");
 const SAVES_FILE = path.join(DATA_DIR, "saves.json");
+const CHAT_FILE = path.join(DATA_DIR, "chat.json");
 const sessions = new Map();
 const mimeTypes = {
   ".html": "text/html; charset=utf-8",
@@ -21,6 +22,7 @@ function ensureDataFiles() {
   fs.mkdirSync(DATA_DIR, { recursive: true });
   if (!fs.existsSync(ACCOUNTS_FILE)) fs.writeFileSync(ACCOUNTS_FILE, "{}\n");
   if (!fs.existsSync(SAVES_FILE)) fs.writeFileSync(SAVES_FILE, "{}\n");
+  if (!fs.existsSync(CHAT_FILE)) fs.writeFileSync(CHAT_FILE, "[]\n");
 }
 function readJson(file) {
   try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return {}; }
@@ -61,6 +63,7 @@ function requireFields(value, fields) {
 async function handleApi(request, response, url) {
   const accounts = readJson(ACCOUNTS_FILE);
   const saves = readJson(SAVES_FILE);
+  const chat = readJson(CHAT_FILE);
 
   if (request.method === "GET" && url.pathname === "/api/health") {
     sendJson(response, 200, { ok: true, service: "lagos-life-api" });
@@ -107,6 +110,28 @@ async function handleApi(request, response, url) {
         saves[email] = { state: body.state, savedAt: Date.now() };
         writeJson(SAVES_FILE, saves);
         sendJson(response, 200, { savedAt: saves[email].savedAt });
+      } catch (error) { sendJson(response, 400, { error: error.message }); }
+      return true;
+    }
+  }
+  if (url.pathname === "/api/chat") {
+    const email = getSession(request);
+    if (!email) { sendJson(response, 401, { error: "Login required." }); return true; }
+    const messages = Array.isArray(chat) ? chat : [];
+    if (request.method === "GET") {
+      sendJson(response, 200, { messages: messages.slice(-100) });
+      return true;
+    }
+    if (request.method === "POST") {
+      try {
+        const body = await readBody(request);
+        const text = typeof body.text === "string" ? body.text.trim().slice(0, 500) : "";
+        if (!text) { sendJson(response, 400, { error: "Message cannot be empty." }); return true; }
+        const account = accounts[email];
+        const message = { id: crypto.randomBytes(8).toString("hex"), name: account ? account.name : "Resident", email, text, createdAt: Date.now() };
+        messages.push(message);
+        writeJson(CHAT_FILE, messages.slice(-200));
+        sendJson(response, 201, { message });
       } catch (error) { sendJson(response, 400, { error: error.message }); }
       return true;
     }
