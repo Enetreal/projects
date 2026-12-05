@@ -707,7 +707,18 @@
     }catch(e){console.warn("Save could not be loaded",e);}
   }
   function resetGame() {if(confirm("Start a new life? Your saved progress on this device will be replaced.")){localStorage.removeItem(SAVE_KEY);location.reload();}}
-  function signOut(){ $("menu-panel").classList.add("hidden");closeModal();showAuthMode("login");registrationScreen.classList.remove("hidden");$("login-email").value="";$("login-password").value=""; }
+  function signOut(){
+    $("menu-panel").classList.add("hidden");
+    closeModal();
+    showAuthMode("login");
+    registrationScreen.classList.remove("hidden");
+    $("login-email").value="";
+    $("login-password").value="";
+    // Clear chat and session state
+    chatMessageIds.clear();
+    $("chat-messages").innerHTML = '<div class="chat-empty">No messages yet. Say hello to Lagos!</div>';
+    $("chat-status").textContent="Login required · reconnecting";
+  }
   $("menu-button").onclick=()=>$("menu-panel").classList.toggle("hidden");
   $("close-menu").onclick=()=>$("menu-panel").classList.add("hidden");
   $("save-button").onclick=()=>{saveGame();$("menu-panel").classList.add("hidden");};
